@@ -345,7 +345,7 @@
     <div class="settings-row" style="margin:14px 0 4px">
       <div style="min-width:0;flex:1 1 220px">
         <div class="card-h3" data-i18n="githubTitle">GitHub</div>
-        <div class="muted smalltext" data-i18n="githubDesc">«Поставить звезду» — просто лайк репозиторию. «Оценить» — отзыв с 1–5 звёздами (откроется GitHub Issue).</div>
+        <div class="muted smalltext" data-i18n="githubDesc">«Поставить звезду» — лайк репозиторию. «Оценить» — 1–5 звёзд и переход в Orion Store.</div>
       </div>
       <div class="autofill-row" style="flex:0 0 auto;gap:8px">
         <button class="small ghost" id="btnStar" data-i18n="githubStar">Поставить звезду</button>
@@ -370,7 +370,7 @@
   <div class="lock-card">
     <div class="lock-mark">★</div>
     <h2 id="rateTitle">Оцените Paroli</h2>
-    <p class="muted" id="rateDesc">Выберите 1–5 звёзд и нажмите «Отправить» — откроется GitHub Issue с вашей оценкой и комментарием.</p>
+    <p class="muted" id="rateDesc">Выберите 1–5 звёзд и нажмите «Оценить» — откроется Orion Store, где можно поставить оценку приложению.</p>
     <div class="rate-stars" id="rateStars" role="radiogroup" aria-label="Оценка">
       <button type="button" data-value="1" role="radio" aria-checked="false" aria-label="1">★</button>
       <button type="button" data-value="2" role="radio" aria-checked="false" aria-label="2">★</button>
@@ -381,9 +381,9 @@
     <textarea class="rate-comment" id="rateComment" data-i18n-ph="rateCommentPh" placeholder="Комментарий (необязательно)"></textarea>
     <div class="rate-actions">
       <button class="ghost" id="btnRateCancel">Позже</button>
-      <button id="btnRateSend" disabled>Отправить в GitHub</button>
+      <button id="btnRateSend" disabled>Оценить в Orion Store</button>
     </div>
-    <p class="muted smalltext" id="rateHint">Откроется браузер — нужен аккаунт GitHub.</p>
+    <p class="muted smalltext" id="rateHint">Откроется Orion Store. Если его нет — сайт Orion.</p>
   </div>
 </div>
 
@@ -428,7 +428,6 @@
   var LANG_KEY = "vault.lang.v1";
   var ACCENT_KEY = "vault.accent.v1";
   var LOCK_KEY = "vault.lock.v1";
-  var RATE_URL = "https://github.com/yusibovismail803-glitch/paroli/issues/new";
   var ACCENTS = [
     ["system","#6c8cff","accentSystem"],
     ["blue","#3b82f6","accentBlue"],
@@ -487,7 +486,7 @@
       confirmDelete:"Удалить запись для «{site}»?",
       dupExists:"Уже есть запись для этого сайта и аккаунта. ", dupLink:"Показать сохранённый пароль",
       settingsTitle:"Настройки",
-      githubTitle:"GitHub", githubStar:"Поставить звезду", githubRate:"Оценить", githubDesc:"«Поставить звезду» — просто лайк репозиторию. «Оценить» — отзыв с 1–5 звёздами (откроется GitHub Issue).", back:"Назад", languageTitle:"Язык", accentTitle:"Акцентный цвет",
+      githubTitle:"GitHub", githubStar:"Поставить звезду", githubRate:"Оценить", githubDesc:"«Поставить звезду» — лайк репозиторию. «Оценить» — 1–5 звёзд и переход в Orion Store.", back:"Назад", languageTitle:"Язык", accentTitle:"Акцентный цвет",
       accentSystem:"Системный", accentBlue:"Голубой", accentViolet:"Фиолетовый",
       accentGreen:"Зелёный", accentOrange:"Оранжевый", accentPink:"Розовый",
       autofillTitle:"Автозаполнение",
@@ -532,15 +531,13 @@
       importPlainConfirm:"Файл не зашифрован. Импортировать пароли открытым текстом?",
       importBadPassword:"Неверный пароль или повреждённый файл",
       rateTitle:"Оцените Paroli",
-      rateDesc:"Выберите 1–5 звёзд и нажмите «Отправить» — откроется GitHub Issue с вашей оценкой и комментарием.",
+      rateDesc:"Выберите 1–5 звёзд и нажмите «Оценить» — откроется Orion Store, где можно поставить оценку приложению.",
       rateStarsLabel:"Оценка",
       rateCommentPh:"Комментарий (необязательно)",
       rateLater:"Позже",
-      rateSend:"Отправить в GitHub",
-      rateHint:"Откроется браузер — нужен аккаунт GitHub.",
+      rateSend:"Оценить в Orion Store",
+      rateHint:"Откроется Orion Store. Если его нет — сайт Orion.",
       rateNeedStars:"Сначала выберите оценку",
-      rateIssueTitle:"Оценка Paroli: {rating}/5",
-      rateIssueBody:"Оценка: {rating}/5\nВерсия: {version}\nПлатформа: Android",
       diagTitle:"Диагностика",
       diagDesc:"Проверка шифрования, ключей и разрешений.",
       diagOpen:"Проверить",
@@ -603,7 +600,7 @@
       confirmDelete:"Delete the entry for «{site}»?",
       dupExists:"An entry for this site and account already exists. ", dupLink:"Show saved password",
       settingsTitle:"Settings",
-      githubTitle:"GitHub", githubStar:"Star on GitHub", githubRate:"Rate", githubDesc:"\"Star\" = simple like. \"Rate\" = review with 1–5 stars (opens GitHub Issue).", back:"Back", languageTitle:"Language", accentTitle:"Accent color",
+      githubTitle:"GitHub", githubStar:"Star on GitHub", githubRate:"Rate", githubDesc:"\"Star\" = like the repo. \"Rate\" = 1–5 stars and open Orion Store.", back:"Back", languageTitle:"Language", accentTitle:"Accent color",
       accentSystem:"System", accentBlue:"Blue", accentViolet:"Violet",
       accentGreen:"Green", accentOrange:"Orange", accentPink:"Pink",
       autofillTitle:"Autofill",
@@ -648,15 +645,13 @@
       importPlainConfirm:"The file is not encrypted. Import plain-text passwords?",
       importBadPassword:"Wrong password or damaged file",
       rateTitle:"Rate Paroli",
-      rateDesc:"Pick 1–5 stars and press Send — GitHub Issue opens with your rating and comment.",
+      rateDesc:"Pick 1–5 stars and press Rate — Orion Store opens so you can rate the app there.",
       rateStarsLabel:"Rating",
       rateCommentPh:"Comment (optional)",
       rateLater:"Later",
-      rateSend:"Send to GitHub",
-      rateHint:"Opens in browser — GitHub account required.",
+      rateSend:"Rate in Orion Store",
+      rateHint:"Orion Store opens. If it is not installed, the Orion website opens.",
       rateNeedStars:"Choose a rating first",
-      rateIssueTitle:"Paroli rating: {rating}/5",
-      rateIssueBody:"Rating: {rating}/5\nVersion: {version}\nPlatform: Android",
       diagTitle:"Diagnostics",
       diagDesc:"Checks encryption, keys and permissions.",
       diagOpen:"Check",
@@ -738,15 +733,10 @@
       toastGeneratedRemoved:"Contraseña eliminada",
       confirmGeneratedDelete:"¿Eliminar esta contraseña?",
       rateTitle:"Valora Paroli",
-      rateDesc:"Elige 1–5 estrellas y pulsa Enviar — se abrirá un Issue en GitHub con tu valoración y comentario.",
       rateStarsLabel:"Valoración",
       rateCommentPh:"Comentario (opcional)",
       rateLater:"Luego",
-      rateSend:"Enviar a GitHub",
-      rateHint:"Se abre en el navegador — se necesita cuenta de GitHub.",
       rateNeedStars:"Primero elige una valoración",
-      rateIssueTitle:"Valoración de Paroli: {rating}/5",
-      rateIssueBody:"Valoración: {rating}/5\nVersión: {version}\nPlataforma: Android",
       emailTitle:"Tu correo electrónico",
       emailDesc:"Se ofrecerá en los campos de correo al autocompletar.",
       emailPh:"p. ej., ivan@mail.com",
@@ -806,15 +796,10 @@
       toastGeneratedRemoved:"Mot de passe supprimé",
       confirmGeneratedDelete:"Supprimer ce mot de passe ?",
       rateTitle:"Notez Paroli",
-      rateDesc:"Choisissez 1–5 étoiles et appuyez sur Envoyer — un GitHub Issue s'ouvrira avec votre note et commentaire.",
       rateStarsLabel:"Note",
       rateCommentPh:"Commentaire (optionnel)",
       rateLater:"Plus tard",
-      rateSend:"Envoyer sur GitHub",
-      rateHint:"S'ouvre dans le navigateur — compte GitHub requis.",
       rateNeedStars:"Choisissez d'abord une note",
-      rateIssueTitle:"Note Paroli : {rating}/5",
-      rateIssueBody:"Note : {rating}/5\nVersion : {version}\nPlateforme : Android",
       emailTitle:"Votre e-mail",
       emailDesc:"Proposé dans les champs e-mail lors du remplissage automatique.",
       emailPh:"p. ex. ivan@mail.com",
@@ -874,15 +859,10 @@
       toastGeneratedRemoved:"Passwort gelöscht",
       confirmGeneratedDelete:"Dieses Passwort löschen?",
       rateTitle:"Paroli bewerten",
-      rateDesc:"Wähle 1–5 Sterne und drücke Senden — GitHub Issue öffnet sich mit deiner Bewertung und Kommentar.",
       rateStarsLabel:"Bewertung",
       rateCommentPh:"Kommentar (optional)",
       rateLater:"Später",
-      rateSend:"An GitHub senden",
-      rateHint:"Öffnet im Browser — GitHub-Konto erforderlich.",
       rateNeedStars:"Wähle zuerst eine Bewertung",
-      rateIssueTitle:"Paroli-Bewertung: {rating}/5",
-      rateIssueBody:"Bewertung: {rating}/5\nVersion: {version}\nPlattform: Android",
       emailTitle:"Ihre E-Mail",
       emailDesc:"Wird bei der Autovervollständigung in E-Mail-Feldern angeboten.",
       emailPh:"z. B. ivan@mail.com",
@@ -942,15 +922,10 @@
       toastGeneratedRemoved:"Senha removida",
       confirmGeneratedDelete:"Excluir esta senha?",
       rateTitle:"Avalie o Paroli",
-      rateDesc:"Escolha 1–5 estrelas e toque em Enviar — um Issue do GitHub abrirá com sua avaliação e comentário.",
       rateStarsLabel:"Avaliação",
       rateCommentPh:"Comentário (opcional)",
       rateLater:"Depois",
-      rateSend:"Enviar ao GitHub",
-      rateHint:"Abre no navegador — conta do GitHub necessária.",
       rateNeedStars:"Escolha uma avaliação primeiro",
-      rateIssueTitle:"Avaliação do Paroli: {rating}/5",
-      rateIssueBody:"Avaliação: {rating}/5\nVersão: {version}\nPlataforma: Android",
       emailTitle:"Seu e-mail",
       emailDesc:"Será oferecida em campos de e-mail ao preencher automaticamente.",
       emailPh:"ex.: ivan@mail.com",
@@ -1010,15 +985,10 @@
       toastGeneratedRemoved:"Password rimossa",
       confirmGeneratedDelete:"Eliminare questa password?",
       rateTitle:"Valuta Paroli",
-      rateDesc:"Scegli 1–5 stelle e premi Invia — si aprirà un Issue su GitHub con la tua valutazione e commento.",
       rateStarsLabel:"Valutazione",
       rateCommentPh:"Commento (opzionale)",
       rateLater:"Dopo",
-      rateSend:"Invia a GitHub",
-      rateHint:"Si apre nel browser — account GitHub richiesto.",
       rateNeedStars:"Scegli prima una valutazione",
-      rateIssueTitle:"Valutazione Paroli: {rating}/5",
-      rateIssueBody:"Valutazione: {rating}/5\nVersione: {version}\nPiattaforma: Android",
       emailTitle:"La tua e-mail",
       emailDesc:"Verrà proposta nei campi e-mail durante la compilazione automatica.",
       emailPh:"es. ivan@mail.com",
@@ -1078,15 +1048,10 @@
       toastGeneratedRemoved:"Пароль видалено",
       confirmGeneratedDelete:"Видалити цей пароль?",
       rateTitle:"Оцініть Paroli",
-      rateDesc:"Оберіть 1–5 зірок і натисніть Надіслали — відкриється GitHub Issue з вашою оцінкою та коментарем.",
       rateStarsLabel:"Оцінка",
       rateCommentPh:"Коментар (необов'язково)",
       rateLater:"Пізніше",
-      rateSend:"Надіслати на GitHub",
-      rateHint:"Відкривається в браузері — потрібен обліковий запис GitHub.",
       rateNeedStars:"Спочатку оберіть оцінку",
-      rateIssueTitle:"Оцінка Paroli: {rating}/5",
-      rateIssueBody:"Оцінка: {rating}/5\nВерсія: {version}\nПлатформа: Android",
       emailTitle:"Ваша електронна пошта",
       emailDesc:"Буде пропонуватися у полях e-mail під час автозаповнення.",
       emailPh:"наприклад, ivan@mail.com",
@@ -1146,15 +1111,10 @@
       toastGeneratedRemoved:"Hasło usunięte",
       confirmGeneratedDelete:"Usunąć to hasło?",
       rateTitle:"Oceń Paroli",
-      rateDesc:"Wybierz 1–5 gwiazdek i naciśnij Wyślij — otworzy się Issue na GitHubie z Twoją oceną i komentarzem.",
       rateStarsLabel:"Ocena",
       rateCommentPh:"Komentarz (opcjonalnie)",
       rateLater:"Później",
-      rateSend:"Wyślij na GitHub",
-      rateHint:"Otwiera się w przeglądarce — konto GitHub wymagane.",
       rateNeedStars:"Najpierw wybierz ocenę",
-      rateIssueTitle:"Ocena Paroli: {rating}/5",
-      rateIssueBody:"Ocena: {rating}/5\nWersja: {version}\nPlatforma: Android",
       emailTitle:"Twój e-mail",
       emailDesc:"Będzie proponowane w polach e-mail podczas autouzupełniania.",
       emailPh:"np. ivan@mail.com",
@@ -1214,15 +1174,10 @@
       toastGeneratedRemoved:"Şifre silindi",
       confirmGeneratedDelete:"Bu şifre silinsin mi?",
       rateTitle:"Paroli'yi Değerlendir",
-      rateDesc:"1–5 yıldız seçip Gönder'e basın — GitHub Issue açılacak ve değerlendirmeniz ile yorumunuz gidecek.",
       rateStarsLabel:"Değerlendirme",
       rateCommentPh:"Yorum (isteğe bağlı)",
       rateLater:"Sonra",
-      rateSend:"GitHub'a Gönder",
-      rateHint:"Tarayıcıda açılır — GitHub hesabı gerekir.",
       rateNeedStars:"Önce bir değerlendirme seçin",
-      rateIssueTitle:"Paroli değerlendirmesi: {rating}/5",
-      rateIssueBody:"Değerlendirme: {rating}/5\nSürüm: {version}\nPlatform: Android",
       emailTitle:"E-posta adresiniz",
       emailDesc:"Otomatik doldurmada e-posta alanlarında önerilir.",
       emailPh:"örn. ivan@mail.com",
@@ -1282,15 +1237,10 @@
       toastGeneratedRemoved:"تم حذف كلمة المرور",
       confirmGeneratedDelete:"حذف كلمة المرور هذه؟",
       rateTitle:"قيّم Paroli",
-      rateDesc:"اختر 1–5 نجوم واضغط إرسال — سيُفتح GitHub Issue مع تقييمك وتعليقك.",
       rateStarsLabel:"التقييم",
       rateCommentPh:"تعليق (اختياري)",
       rateLater:"لاحقاً",
-      rateSend:"إرسال إلى GitHub",
-      rateHint:"يفتح في المتصفح — يحتاج حساب GitHub.",
       rateNeedStars:"اختر تقييماً أولاً",
-      rateIssueTitle:"تقييم Paroli: {rating}/5",
-      rateIssueBody:"التقييم: {rating}/5\nالإصدار: {version}\nالمنصة: Android",
       emailTitle:"بريدك الإلكتروني",
       emailDesc:"سيُقترح في حقول البريد الإلكتروني عند الإملاء التلقائي.",
       emailPh:"مثل ivan@mail.com",
@@ -1350,15 +1300,10 @@
       toastGeneratedRemoved:"密码已删除",
       confirmGeneratedDelete:"删除这个密码？",
       rateTitle:"Paroli を評価",
-      rateDesc:"1〜5 の星を選んで送信 — GitHub Issue が開き、あなたの評価とコメントが送られます。",
       rateStarsLabel:"評価",
       rateCommentPh:"コメント (任意)",
       rateLater:"後で",
-      rateSend:"GitHub へ送信",
-      rateHint:"ブラウザで開きます — GitHub アカウントが必要です。",
       rateNeedStars:"まず評価を選んでください",
-      rateIssueTitle:"Paroli の評価: {rating}/5",
-      rateIssueBody:"評価: {rating}/5\nバージョン: {version}\nプラットフォーム: Android",
       emailTitle:"你的电子邮箱",
       emailDesc:"自动填充时会在邮箱字段中提供。",
       emailPh:"例如 ivan@mail.com",
@@ -1476,15 +1421,10 @@
       toastGeneratedRemoved:"비밀번호를 삭제했습니다",
       confirmGeneratedDelete:"이 비밀번호를 삭제할까요?",
       rateTitle:"Paroli 평가하기",
-      rateDesc:"1~5 별을 선택하고 보내기 — GitHub Issue가 열려 평가와 댓글이 전송됩니다.",
       rateStarsLabel:"평가",
       rateCommentPh:"댓글 (선택)",
       rateLater:"나중에",
-      rateSend:"GitHub로 보내기",
-      rateHint:"브라우저에서 열림 — GitHub 계정 필요.",
       rateNeedStars:"먼저 평가를 선택하세요",
-      rateIssueTitle:"Paroli 평가: {rating}/5",
-      rateIssueBody:"평가: {rating}/5\n버전: {version}\n플랫폼: Android",
       emailTitle:"내 이메일",
       emailDesc:"자동 완성 시 이메일 필드에 제안됩니다.",
       emailPh:"예: ivan@mail.com",
@@ -1974,12 +1914,22 @@
         version = String(window.Android.appVersion() || "");
       }
     } catch(e){}
-    var body = t("rateIssueBody", { rating: rateValue, version: version || "—" });
-    var comment = $("rateComment").value.trim();
-    if (comment) body += "\n\n" + comment;
-    var url = RATE_URL + "?title=" + encodeURIComponent(t("rateIssueTitle", { rating: rateValue })) +
-      "&body=" + encodeURIComponent(body);
-    if (!openExternal(url)) toast(t("toastLinkFailed"));
+    try {
+      lsSet("vault.rating.v1", JSON.stringify({
+        rating: rateValue,
+        comment: $("rateComment").value.trim(),
+        version: version,
+        at: Date.now()
+      }));
+    } catch(e){}
+    var opened = false;
+    try {
+      if (window.Android && typeof window.Android.openOrionStore === "function"){
+        opened = !!window.Android.openOrionStore();
+      }
+    } catch(e){}
+    if (!opened) opened = openExternal("https://orionstore.pages.dev");
+    if (!opened) toast(t("toastLinkFailed"));
     closeRate();
   });
 

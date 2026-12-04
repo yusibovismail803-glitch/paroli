@@ -43,8 +43,9 @@
   }
   .wrap{width:100%;max-width:680px;margin:0 auto;min-width:0}
   img,svg,canvas,video{max-width:100%;height:auto}
-  .topbar{display:flex;justify-content:flex-end;margin-bottom:clamp(6px,2vw,10px)}
+  .topbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:clamp(6px,2vw,10px)}
   .icon-btn{width:clamp(40px,11vw,44px);height:clamp(40px,11vw,44px);padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(1.05rem,3vw,1.15rem)}
+
   header{text-align:center;margin-bottom:clamp(14px,4vw,20px)}
   header h1{font-size:clamp(1.35rem,5vw,1.7rem);margin:0 0 6px;color:var(--txt);letter-spacing:.2px;font-weight:700}
   header p{margin:0;color:var(--muted);font-size:clamp(.8rem,2.6vw,.88rem)}
@@ -59,7 +60,7 @@
   .card h2{font-size:clamp(.94rem,2.8vw,1rem);margin:0 0 clamp(12px,3.5vw,16px);color:var(--txt);display:flex;align-items:center;gap:10px;font-weight:650}
   .card h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px rgba(var(--accentRgb),.16)}
   label{font-size:.84rem;color:var(--muted);display:block;margin-bottom:7px}
-  input[type=text],input[type=password],input[type=search],select{
+  input[type=text],input[type=password],input[type=search],input[type=email],select{
     width:100%;padding:clamp(11px,3vw,13px) clamp(12px,3.2vw,14px);border-radius:14px;border:1px solid var(--outline);
     background:var(--surface3);color:var(--txt);font-size:clamp(.92rem,2.8vw,.98rem);outline:none;
     transition:border-color .15s,box-shadow .15s;
@@ -150,6 +151,22 @@
   .lock-card h2{margin:0 0 9px;font-size:clamp(1.15rem,4vw,1.4rem)}
   .lock-card p{margin:0 0 18px}
   .lock-card button{width:100%;padding:14px 16px}
+  .rate-stars{display:flex;justify-content:center;gap:clamp(4px,2vw,8px);margin:16px 0 10px}
+  .rate-stars button{width:auto;background:transparent;color:var(--muted);font-size:clamp(1.8rem,8vw,2.4rem);padding:2px 5px;line-height:1;border-radius:12px}
+  .rate-stars button.on{color:#f5b301}
+  .rate-comment{width:100%;min-height:74px;margin:6px 0 14px;padding:12px;border-radius:14px;border:1px solid var(--outline);background:var(--surface3);color:var(--txt);font:inherit;resize:vertical}
+  .rate-actions{display:flex;gap:8px}  .rate-actions button{width:auto;flex:1}
+  .dlg-input{width:100%;margin:4px 0 16px;padding:13px 14px;border-radius:14px;border:1px solid var(--outline);background:var(--surface3);color:var(--txt);font:inherit;font-size:1rem;text-align:left}
+  .dlg-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accentRgb),.18)}
+  .dlg-msg{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}  .diag-list{display:flex;flex-direction:column;gap:8px;margin:16px 0;text-align:left;max-height:52vh;overflow:auto}
+  .diag-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--outline);border-radius:14px;background:var(--surface3);font-size:.82rem}
+  .diag-row b{font-weight:650;min-width:0;overflow-wrap:anywhere}
+  .diag-row span{text-align:right;overflow-wrap:anywhere;color:var(--muted)}
+  .diag-ok{color:#8ef0b7!important}
+  .diag-warn{color:#ffbd80!important}
+  .diag-bad{color:#ff97a4!important}
+  .settings-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .settings-head h2{margin:0}
   @media (max-height:520px) and (orientation:landscape){
     :root{--pad-top:8px;--pad-bottom:24px}
     .topbar{margin-bottom:4px}
@@ -160,7 +177,7 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="pageMain">
   <div class="topbar">
     <button class="icon ghost icon-btn" id="btnSettings" data-i18n-title="settingsTitle" title="Настройки" aria-label="Настройки">⚙</button>
   </div>
@@ -249,9 +266,14 @@
       <input type="file" id="fileImport" accept="application/json,.json" style="display:none">
     </div>
   </section>
+</div>
 
-  <section class="card" id="settings">
-    <h2><span class="dot"></span><span data-i18n="settingsTitle">Настройки</span></h2>
+<div class="wrap" id="pageSettings" hidden>
+  <section class="card" id="settingsPage">
+    <div class="settings-head">
+      <button class="icon ghost icon-btn" id="btnBack" data-i18n-title="back" title="Назад" aria-label="Назад">‹</button>
+      <h2 style="margin:0"><span class="dot"></span><span data-i18n="settingsTitle">Настройки</span></h2>
+    </div>
     <div class="field">
       <label for="lang" data-i18n="languageTitle">Язык</label>
       <select id="lang"></select>
@@ -278,6 +300,19 @@
       </details>
       <div class="muted smalltext" id="autofillServiceName"></div>
     </div>
+    <div class="autofill-block">
+      <div class="card-h3" data-i18n="smsTitle">Коды из SMS</div>
+      <div class="muted" data-i18n="smsDesc">Ловить код подтверждения из последнего SMS и предлагать его в поле.</div>
+      <div class="autofill-row">
+        <button class="small" id="btnSms">—</button>
+        <span class="status-pill" id="smsStatus">—</span>
+      </div>
+      <div class="autofill-row" style="margin-top:10px">
+        <button class="small ghost" id="btnOtpAccess">—</button>
+        <span class="status-pill" id="otpAccessStatus">—</span>
+      </div>
+      <div class="muted smalltext" style="margin-top:8px" data-i18n="otpHint">Для автоматической вставки включите службу «Коды из SMS» в специальных возможностях Android. Без неё код появится в подсказке автозаполнения.</div>
+    </div>
     <div class="settings-row" style="margin-bottom:12px">
       <div style="min-width:0;flex:1 1 220px">
         <div class="card-h3" data-i18n="lockTitle">Блокировка приложения</div>
@@ -285,9 +320,37 @@
       </div>
       <button class="small" id="btnLock">—</button>
     </div>
+    <div class="settings-row" style="margin-bottom:12px">
+      <div style="min-width:0;flex:1 1 220px">
+        <div class="card-h3" data-i18n="masterTitle">Мастер-пароль</div>
+        <div class="muted smalltext" id="masterDesc">—</div>
+      </div>
+      <div class="autofill-row" style="flex:0 0 auto;gap:8px">
+        <button class="small" id="btnMaster">—</button>
+        <button class="small ghost" id="btnMasterRemove" hidden>—</button>
+      </div>
+    </div>
+    <div class="settings-row" style="margin-bottom:12px">
+      <div style="min-width:0;flex:1 1 220px">
+        <div class="card-h3" data-i18n="diagTitle">Диагностика</div>
+        <div class="muted smalltext" data-i18n="diagDesc">Проверка шифрования, ключей и разрешений.</div>
+      </div>
+      <button class="small" id="btnDiag" data-i18n="diagOpen">Проверить</button>
+    </div>
     <div class="field">
       <label data-i18n="accentTitle">Акцентный цвет</label>
       <div class="accent-row" id="accentRow"></div>
+    </div>
+
+    <div class="settings-row" style="margin:14px 0 4px">
+      <div style="min-width:0;flex:1 1 220px">
+        <div class="card-h3" data-i18n="githubTitle">GitHub</div>
+        <div class="muted smalltext" data-i18n="githubDesc">«Поставить звезду» — лайк репозиторию. «Оценить» — 1–5 звёзд и переход в Orion Store.</div>
+      </div>
+      <div class="autofill-row" style="flex:0 0 auto;gap:8px">
+        <button class="small ghost" id="btnStar" data-i18n="githubStar">Поставить звезду</button>
+        <button class="small ghost" id="btnRate" data-i18n="githubRate">Оценить</button>
+      </div>
     </div>
   </section>
 
@@ -303,8 +366,58 @@
   </div>
 </div>
 
+<div class="lock-overlay" id="rateOverlay" hidden>
+  <div class="lock-card">
+    <div class="lock-mark">★</div>
+    <h2 id="rateTitle">Оцените Paroli</h2>
+    <p class="muted" id="rateDesc">Выберите 1–5 звёзд и нажмите «Оценить» — откроется Orion Store, где можно поставить оценку приложению.</p>
+    <div class="rate-stars" id="rateStars" role="radiogroup" aria-label="Оценка">
+      <button type="button" data-value="1" role="radio" aria-checked="false" aria-label="1">★</button>
+      <button type="button" data-value="2" role="radio" aria-checked="false" aria-label="2">★</button>
+      <button type="button" data-value="3" role="radio" aria-checked="false" aria-label="3">★</button>
+      <button type="button" data-value="4" role="radio" aria-checked="false" aria-label="4">★</button>
+      <button type="button" data-value="5" role="radio" aria-checked="false" aria-label="5">★</button>
+    </div>
+    <textarea class="rate-comment" id="rateComment" data-i18n-ph="rateCommentPh" placeholder="Комментарий (необязательно)"></textarea>
+    <div class="rate-actions">
+      <button class="ghost" id="btnRateCancel">Позже</button>
+      <button id="btnRateSend" disabled>Оценить в Orion Store</button>
+    </div>
+    <p class="muted smalltext" id="rateHint">Откроется Orion Store. Если его нет — сайт Orion.</p>
+  </div>
+</div>
+
+<div class="lock-overlay" id="askOverlay" hidden>
+  <div class="lock-card">
+    <div class="lock-mark" id="askMark">?</div>
+    <h2 id="askTitle"></h2>
+    <p class="muted dlg-msg" id="askMsg" hidden></p>
+    <input class="dlg-input" id="askInput" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+    <div class="rate-actions">
+      <button class="ghost" id="askCancel" data-i18n="cancelBtn">Отмена</button>
+      <button id="askOk" data-i18n="okBtn">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="lock-overlay" id="diagOverlay" hidden>
+  <div class="lock-card">
+    <div class="lock-mark">✓</div>
+    <h2 id="diagTitle">Диагностика</h2>
+    <p class="muted" id="diagDesc">Проверка шифрования, ключей и разрешений.</p>
+    <div class="diag-list" id="diagList"></div>
+    <div class="rate-actions">
+      <button class="ghost" id="btnDiagClose">Закрыть</button>
+      <button id="btnDiagRun">Проверить снова</button>
+    </div>
+    <button class="ghost small" id="btnDiagCopy" style="margin-top:10px">Скопировать отчёт</button>
+    <p class="muted smalltext" id="diagHint">Пароли и другие данные в отчёт не попадают.</p>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
+<script src="vaultcrypto.js"></script>
 <script>
 (function(){
   "use strict";
@@ -342,6 +455,8 @@
 
   var I18N = {
     ru: {
+      cancelBtn:"Отмена", okBtn:"OK",
+      unlockNeeded:"Сначала разблокируйте хранилище",
       title:"Пароли", subtitle:"Генератор по требованиям сайтов и личное хранилище",
       genTitle:"Генератор", passwordRules:"Правила пароля", passwordLabel:"Пароль", copy:"Скопировать", regen:"Сгенерировать",
       length:"Длина", optLower:"Строчные a-z", optUpper:"Заглавные A-Z", optDigits:"Цифры 0-9",
@@ -360,6 +475,7 @@
       note:"Данные хранятся только на этом устройстве, в памяти браузера. Это личное хранилище — не передавайте его никому.",
       toastStoreFail:"Не удалось сохранить: память переполнена", toastCopied:"Скопировано",
       toastNothing:"Нечего копировать", toastManual:"Скопируйте вручную", toastDeleted:"Удалено",
+      toastLinkFailed:"Не удалось открыть ссылку",
       toastGenFirst:"Сначала сгенерируйте пароль", toastMoved:"Пароль перенесён в форму",
       toastLoaded:"Загружен сохранённый пароль", toastSiteReq:"Укажите сайт",
       toastPassReq:"Введите пароль", toastUpdated:"Пароль обновлён", toastSaved:"Сохранено",
@@ -369,19 +485,22 @@
       confirmUpdate:"Запись для «{site}» уже есть. Обновить пароль?",
       confirmDelete:"Удалить запись для «{site}»?",
       dupExists:"Уже есть запись для этого сайта и аккаунта. ", dupLink:"Показать сохранённый пароль",
-      settingsTitle:"Настройки", languageTitle:"Язык", accentTitle:"Акцентный цвет",
+      settingsTitle:"Настройки",
+      githubTitle:"GitHub", githubStar:"Поставить звезду", githubRate:"Оценить", githubDesc:"«Поставить звезду» — лайк репозиторию. «Оценить» — 1–5 звёзд и переход в Orion Store.", back:"Назад", languageTitle:"Язык", accentTitle:"Акцентный цвет",
       accentSystem:"Системный", accentBlue:"Голубой", accentViolet:"Фиолетовый",
       accentGreen:"Зелёный", accentOrange:"Оранжевый", accentPink:"Розовый",
       autofillTitle:"Автозаполнение",
       autofillDesc:"Подставляйте пароли и почту в других приложениях.",
-      passwordModeTitle:"Что предлагать в паролях", passwordModeAuto:"Автоматически",
-      passwordModeGenerate:"Новый пароль", passwordModeAccount:"Пароль аккаунта",
-      passwordModeDesc:"Авто: новый пароль для регистрации, сохранённый — для входа.",
       autofillOpen:"Включить автозаполнение", autofillOn:"Включено", autofillOff:"Выключено",
       autoSuggestHint:"В настройках Android выберите «Пароли», не Google. После этого предложение появится в поле пароля другого приложения.",
       autoChromeHint:"Если подсказка появляется в Google Chrome, откройте Chrome → Настройки → Службы автозаполнения → «Автозаполнение с использованием другой службы» → «Пароли» и перезапустите Chrome. Выключите «Предлагать сохранять пароли и ключи доступа», иначе подсказки будут только от Google.",
       autofillOther:"Другой сервис", autofillService:"Активный сервис: {name}", autofillNoService:"Сервис не выбран",
       toastAutoFilled:"Пароль подобран автоматически",
+      smsTitle:"Коды из SMS", smsDesc:"Ловить код подтверждения из последнего SMS и предлагать его в поле.",
+      smsEnable:"Включить", smsDisable:"Выключить", smsOn:"Включено", smsOff:"Выключено",
+      otpAccessEnable:"Включить автоподстановку", otpAccessOpen:"Открыть спец. возможности",
+      otpAccessOn:"Автоподстановка включена", otpAccessOff:"Автоподстановка выключена",
+      otpHint:"Для автоматической вставки включите службу «Коды из SMS» в специальных возможностях Android. Без неё код появится в подсказке автозаполнения.",
       chromeOpen:"Открыть настройки Chrome",
       generatedTitle:"Сгенерированные пароли",
       generatedDesc:"Новые пароли сохраняются здесь автоматически. Нажмите на пароль, чтобы скопировать или удалить.",
@@ -397,9 +516,61 @@
       autofillHelp:"Подсказки по автозаполнению",
       lockTitle:"Блокировка приложения", lockDesc:"Запрашивать пароль устройства, отпечаток или Face ID при открытии.",
       lockEnable:"Включить", lockDisable:"Выключить", lockUnsupported:"На устройстве не настроен пароль или биометрия",
-      unlock:"Разблокировать", unlockFail:"Не удалось разблокировать", toastUnlocked:"Приложение разблокировано"
+      unlock:"Разблокировать", unlockFail:"Не удалось разблокировать", toastUnlocked:"Приложение разблокировано",
+      masterTitle:"Мастер-пароль",
+      masterDescNone:"Не задан. Если ключ устройства потеряется, хранилище не восстановить.",
+      masterDescSet:"Задан. Хранилище можно открыть на другом устройстве.",
+      masterSet:"Задать", masterChange:"Сменить", masterRemove:"Убрать",
+      masterNew:"Новый мастер-пароль", masterRepeat:"Повторите мастер-пароль", masterOld:"Текущий мастер-пароль",
+      masterMismatch:"Пароли не совпадают", masterSetOk:"Мастер-пароль задан",
+      masterChangeOk:"Мастер-пароль изменён", masterRemoveOk:"Мастер-пароль убран",
+      masterFail:"Не удалось изменить мастер-пароль", masterNoDevice:"Сначала нужен ключ устройства",
+      exportPassword:"Пароль для шифрования экспорта (пусто — без пароля)",
+      exportPlainConfirm:"Экспортировать пароли открытым текстом? Файл сможет прочитать любой.",
+      importPassword:"Пароль от шифрованного файла",
+      importPlainConfirm:"Файл не зашифрован. Импортировать пароли открытым текстом?",
+      importBadPassword:"Неверный пароль или повреждённый файл",
+      rateTitle:"Оцените Paroli",
+      rateDesc:"Выберите 1–5 звёзд и нажмите «Оценить» — откроется Orion Store, где можно поставить оценку приложению.",
+      rateStarsLabel:"Оценка",
+      rateCommentPh:"Комментарий (необязательно)",
+      rateLater:"Позже",
+      rateSend:"Оценить в Orion Store",
+      rateHint:"Откроется Orion Store. Если его нет — сайт Orion.",
+      rateNeedStars:"Сначала выберите оценку",
+      diagTitle:"Диагностика",
+      diagDesc:"Проверка шифрования, ключей и разрешений.",
+      diagOpen:"Проверить",
+      diagRun:"Проверить снова",
+      diagClose:"Закрыть",
+      diagCopy:"Скопировать отчёт",
+      diagHint:"Пароли и другие данные в отчёт не попадают.",
+      diagChecking:"Проверка…",
+      diagVersion:"Версия",
+      diagEntries:"Записей в хранилище",
+      diagVault:"Шифрование хранилища",
+      diagMaster:"Мастер-пароль",
+      diagMasterOn:"Задан",
+      diagMasterOff:"Не задан",
+      diagKeystore:"Ключ устройства",
+      diagKeystoreOn:"Доступен",
+      diagKeystoreOff:"Недоступен",
+      diagAutofill:"Автозаполнение",
+      diagSms:"Коды из SMS",
+      diagAccess:"Автоподстановка OTP",
+      diagLock:"Блокировка приложения",
+      diagLockOn:"Включена",
+      diagLockOff:"Выключена",
+      diagUnsupported:"Недоступна",
+      diagCrypto:"Криптотест",
+      diagCryptoOk:"Пройден",
+      diagCryptoFail:"Не пройден",
+      diagOn:"Включено",
+      diagOff:"Выключено"
     },
     en: {
+      cancelBtn:"Cancel", okBtn:"OK",
+      unlockNeeded:"Unlock the vault first",
       title:"Parols", subtitle:"Generator for site rules and a personal vault",
       genTitle:"Generator", passwordRules:"Password rules", passwordLabel:"Password", copy:"Copy", regen:"Generate",
       length:"Length", optLower:"Lowercase a-z", optUpper:"Uppercase A-Z", optDigits:"Digits 0-9",
@@ -418,6 +589,7 @@
       note:"Data is stored only on this device, in the browser memory. This is a private vault — don't share it with anyone.",
       toastStoreFail:"Could not save: storage is full", toastCopied:"Copied",
       toastNothing:"Nothing to copy", toastManual:"Copy it manually", toastDeleted:"Deleted",
+      toastLinkFailed:"Couldn't open the link",
       toastGenFirst:"Generate a password first", toastMoved:"Password moved to the form",
       toastLoaded:"Saved password loaded", toastSiteReq:"Enter a site",
       toastPassReq:"Enter a password", toastUpdated:"Password updated", toastSaved:"Saved",
@@ -427,19 +599,22 @@
       confirmUpdate:"An entry for «{site}» already exists. Update the password?",
       confirmDelete:"Delete the entry for «{site}»?",
       dupExists:"An entry for this site and account already exists. ", dupLink:"Show saved password",
-      settingsTitle:"Settings", languageTitle:"Language", accentTitle:"Accent color",
+      settingsTitle:"Settings",
+      githubTitle:"GitHub", githubStar:"Star on GitHub", githubRate:"Rate", githubDesc:"\"Star\" = like the repo. \"Rate\" = 1–5 stars and open Orion Store.", back:"Back", languageTitle:"Language", accentTitle:"Accent color",
       accentSystem:"System", accentBlue:"Blue", accentViolet:"Violet",
       accentGreen:"Green", accentOrange:"Orange", accentPink:"Pink",
       autofillTitle:"Autofill",
       autofillDesc:"Fill passwords and email in other apps.",
-      passwordModeTitle:"What to suggest", passwordModeAuto:"Automatically",
-      passwordModeGenerate:"New password", passwordModeAccount:"Account password",
-      passwordModeDesc:"Auto: a new password for sign-up, a saved one for sign-in.",
       autofillOpen:"Enable autofill", autofillOn:"Enabled", autofillOff:"Disabled",
       autoSuggestHint:"In Android settings choose Parols, not Google. Then suggestions will appear in other apps' password fields.",
       autoChromeHint:"If the prompt appears in Google Chrome, open Chrome → Settings → Autofill services → “Autofill using another service” → Parols and restart Chrome. Turn off “Offer to save passwords and passkeys”, otherwise only Google will suggest passwords.",
       autofillOther:"Other service", autofillService:"Active service: {name}", autofillNoService:"No service selected",
       toastAutoFilled:"Password generated automatically",
+      smsTitle:"SMS codes", smsDesc:"Catch the verification code from the latest SMS and offer it in the field.",
+      smsEnable:"Enable", smsDisable:"Disable", smsOn:"Enabled", smsOff:"Disabled",
+      otpAccessEnable:"Enable auto-fill", otpAccessOpen:"Open accessibility",
+      otpAccessOn:"Auto-fill enabled", otpAccessOff:"Auto-fill disabled",
+      otpHint:"For automatic insertion, enable the “SMS codes” service in Android accessibility settings. Without it the code appears in the autofill suggestion.",
       chromeOpen:"Open Chrome settings",
       generatedTitle:"Generated passwords",
       generatedDesc:"New passwords are saved here automatically. Tap a password to copy or delete it.",
@@ -455,9 +630,61 @@
       autofillHelp:"Autofill hints",
       lockTitle:"App lock", lockDesc:"Require device password, fingerprint or face unlock when opening.",
       lockEnable:"Enable", lockDisable:"Disable", lockUnsupported:"No device password or biometrics configured",
-      unlock:"Unlock", unlockFail:"Could not unlock", toastUnlocked:"App unlocked"
+      unlock:"Unlock", unlockFail:"Could not unlock", toastUnlocked:"App unlocked",
+      masterTitle:"Master password",
+      masterDescNone:"Not set. If the device key is lost, the vault cannot be recovered.",
+      masterDescSet:"Set. The vault can be opened on another device.",
+      masterSet:"Set", masterChange:"Change", masterRemove:"Remove",
+      masterNew:"New master password", masterRepeat:"Repeat master password", masterOld:"Current master password",
+      masterMismatch:"Passwords do not match", masterSetOk:"Master password set",
+      masterChangeOk:"Master password changed", masterRemoveOk:"Master password removed",
+      masterFail:"Could not change the master password", masterNoDevice:"Device key is required first",
+      exportPassword:"Password to encrypt the export (empty — no password)",
+      exportPlainConfirm:"Export passwords as plain text? Anyone with the file can read them.",
+      importPassword:"Password for the encrypted file",
+      importPlainConfirm:"The file is not encrypted. Import plain-text passwords?",
+      importBadPassword:"Wrong password or damaged file",
+      rateTitle:"Rate Paroli",
+      rateDesc:"Pick 1–5 stars and press Rate — Orion Store opens so you can rate the app there.",
+      rateStarsLabel:"Rating",
+      rateCommentPh:"Comment (optional)",
+      rateLater:"Later",
+      rateSend:"Rate in Orion Store",
+      rateHint:"Orion Store opens. If it is not installed, the Orion website opens.",
+      rateNeedStars:"Choose a rating first",
+      diagTitle:"Diagnostics",
+      diagDesc:"Checks encryption, keys and permissions.",
+      diagOpen:"Check",
+      diagRun:"Check again",
+      diagClose:"Close",
+      diagCopy:"Copy report",
+      diagHint:"Passwords and other vault data are not included.",
+      diagChecking:"Checking…",
+      diagVersion:"Version",
+      diagEntries:"Vault entries",
+      diagVault:"Vault encryption",
+      diagMaster:"Master password",
+      diagMasterOn:"Set",
+      diagMasterOff:"Not set",
+      diagKeystore:"Device key",
+      diagKeystoreOn:"Available",
+      diagKeystoreOff:"Unavailable",
+      diagAutofill:"Autofill",
+      diagSms:"SMS codes",
+      diagAccess:"OTP auto-fill",
+      diagLock:"App lock",
+      diagLockOn:"Enabled",
+      diagLockOff:"Disabled",
+      diagUnsupported:"Unavailable",
+      diagCrypto:"Crypto self-test",
+      diagCryptoOk:"Passed",
+      diagCryptoFail:"Failed",
+      diagOn:"On",
+      diagOff:"Off"
     },
     es: {
+      cancelBtn:"Cancelar", okBtn:"OK",
+      unlockNeeded:"Desbloquea la caja fuerte primero",
       title:"Contraseñas", subtitle:"Generador según los requisitos de cada sitio y almacén personal",
       genTitle:"Generador", passwordRules:"Reglas de la contraseña", passwordLabel:"Contraseña", copy:"Copiar", regen:"Generar",
       length:"Longitud", optLower:"Minúsculas a-z", optUpper:"Mayúsculas A-Z", optDigits:"Dígitos 0-9",
@@ -476,6 +703,7 @@
       note:"Los datos se guardan solo en este dispositivo, en la memoria del navegador. Es un almacén privado: no lo compartas con nadie.",
       toastStoreFail:"No se pudo guardar: memoria llena", toastCopied:"Copiado",
       toastNothing:"Nada que copiar", toastManual:"Cópialo manualmente", toastDeleted:"Eliminado",
+      toastLinkFailed:"No se pudo abrir el enlace",
       toastGenFirst:"Primero genera una contraseña", toastMoved:"Contraseña movida al formulario",
       toastLoaded:"Contraseña guardada cargada", toastSiteReq:"Indica el sitio",
       toastPassReq:"Introduce una contraseña", toastUpdated:"Contraseña actualizada", toastSaved:"Guardado",
@@ -485,14 +713,12 @@
       confirmUpdate:"Ya existe una entrada para «{site}». ¿Actualizar la contraseña?",
       confirmDelete:"¿Eliminar la entrada de «{site}»?",
       dupExists:"Ya existe una entrada para este sitio y cuenta. ", dupLink:"Mostrar contraseña guardada",
-      settingsTitle:"Ajustes", languageTitle:"Idioma", accentTitle:"Color de acento",
+      settingsTitle:"Ajustes",
+      githubTitle:"GitHub", githubStar:"Estrella en GitHub", githubRate:"Valorar", githubDesc:"\"Estrella\" = simple like. \"Valorar\" = reseña con 1–5 estrellas (abre GitHub Issue).", back:"Atrás", languageTitle:"Idioma", accentTitle:"Color de acento",
       accentSystem:"Sistema", accentBlue:"Azul", accentViolet:"Violeta",
       accentGreen:"Verde", accentOrange:"Naranja", accentPink:"Rosa",
       autofillTitle:"Autocompletar",
       autofillDesc:"Rellena contraseñas y correo en otras apps.",
-      passwordModeTitle:"Qué sugerir", passwordModeAuto:"Automático",
-      passwordModeGenerate:"Contraseña nueva", passwordModeAccount:"Contraseña de cuenta",
-      passwordModeDesc:"Auto: contraseña nueva al registrarse y guardada al iniciar sesión.",
       autofillOpen:"Activar autocompletar", autofillOn:"Activado", autofillOff:"Desactivado",
       autofillOther:"Otro servicio", autofillService:"Servicio activo: {name}", autofillNoService:"Ningún servicio seleccionado",
       autoSuggestHint:"En los ajustes de Android elige Paroli, no Google. Así las sugerencias aparecerán en los campos de contraseña de otras apps.",
@@ -506,6 +732,11 @@
       toastGeneratedCleared:"Historial borrado",
       toastGeneratedRemoved:"Contraseña eliminada",
       confirmGeneratedDelete:"¿Eliminar esta contraseña?",
+      rateTitle:"Valora Paroli",
+      rateStarsLabel:"Valoración",
+      rateCommentPh:"Comentario (opcional)",
+      rateLater:"Luego",
+      rateNeedStars:"Primero elige una valoración",
       emailTitle:"Tu correo electrónico",
       emailDesc:"Se ofrecerá en los campos de correo al autocompletar.",
       emailPh:"p. ej., ivan@mail.com",
@@ -516,6 +747,8 @@
       unlock:"Desbloquear", unlockFail:"No se pudo desbloquear", toastUnlocked:"App desbloqueada"
     },
     fr: {
+      cancelBtn:"Annuler", okBtn:"OK",
+      unlockNeeded:"Déverrouillez d’abord le coffre",
       title:"Mots de passe", subtitle:"Générateur selon les règles des sites et coffre personnel",
       genTitle:"Générateur", passwordRules:"Règles du mot de passe", passwordLabel:"Mot de passe", copy:"Copier", regen:"Générer",
       length:"Longueur", optLower:"Minuscules a-z", optUpper:"Majuscules A-Z", optDigits:"Chiffres 0-9",
@@ -543,14 +776,12 @@
       confirmUpdate:"Une entrée pour «{site}» existe déjà. Mettre à jour le mot de passe ?",
       confirmDelete:"Supprimer l'entrée pour «{site}» ?",
       dupExists:"Une entrée existe déjà pour ce site et ce compte. ", dupLink:"Afficher le mot de passe enregistré",
-      settingsTitle:"Paramètres", languageTitle:"Langue", accentTitle:"Couleur d'accent",
+      settingsTitle:"Paramètres",
+      githubTitle:"GitHub", githubStar:"Étoile sur GitHub", githubRate:"Noter", githubDesc:"\"Étoile\" = simple like. \"Noter\" = avis 1–5 étoiles (ouvre GitHub Issue).", back:"Retour", languageTitle:"Langue", accentTitle:"Couleur d'accent",
       accentSystem:"Système", accentBlue:"Bleu", accentViolet:"Violet",
       accentGreen:"Vert", accentOrange:"Orange", accentPink:"Rose",
       autofillTitle:"Remplissage auto",
       autofillDesc:"Remplit les mots de passe et l’e-mail dans les autres apps.",
-      passwordModeTitle:"Que proposer", passwordModeAuto:"Automatique",
-      passwordModeGenerate:"Nouveau mot de passe", passwordModeAccount:"Mot de passe du compte",
-      passwordModeDesc:"Auto : un nouveau mot de passe à l’inscription, un enregistré à la connexion.",
       autofillOpen:"Activer le remplissage auto", autofillOn:"Activé", autofillOff:"Désactivé",
       autofillOther:"Autre service", autofillService:"Service actif : {name}", autofillNoService:"Aucun service sélectionné",
       autoSuggestHint:"Dans les paramètres Android, choisissez Paroli, pas Google. Les suggestions apparaîtront alors dans les champs de mot de passe des autres applications.",
@@ -564,6 +795,11 @@
       toastGeneratedCleared:"Historique effacé",
       toastGeneratedRemoved:"Mot de passe supprimé",
       confirmGeneratedDelete:"Supprimer ce mot de passe ?",
+      rateTitle:"Notez Paroli",
+      rateStarsLabel:"Note",
+      rateCommentPh:"Commentaire (optionnel)",
+      rateLater:"Plus tard",
+      rateNeedStars:"Choisissez d'abord une note",
       emailTitle:"Votre e-mail",
       emailDesc:"Proposé dans les champs e-mail lors du remplissage automatique.",
       emailPh:"p. ex. ivan@mail.com",
@@ -574,6 +810,8 @@
       unlock:"Déverrouiller", unlockFail:"Impossible de déverrouiller", toastUnlocked:"App déverrouillée"
     },
     de: {
+      cancelBtn:"Abbrechen", okBtn:"OK",
+      unlockNeeded:"Bitte zuerst den Tresor entsperren",
       title:"Passwörter", subtitle:"Generator nach Website-Regeln und persönlicher Tresor",
       genTitle:"Generator", passwordRules:"Passwortregeln", passwordLabel:"Passwort", copy:"Kopieren", regen:"Erzeugen",
       length:"Länge", optLower:"Kleinbuchstaben a-z", optUpper:"Großbuchstaben A-Z", optDigits:"Ziffern 0-9",
@@ -601,14 +839,12 @@
       confirmUpdate:"Ein Eintrag für «{site}» existiert bereits. Passwort aktualisieren?",
       confirmDelete:"Eintrag für «{site}» löschen?",
       dupExists:"Für diese Website und dieses Konto existiert bereits ein Eintrag. ", dupLink:"Gespeichertes Passwort anzeigen",
-      settingsTitle:"Einstellungen", languageTitle:"Sprache", accentTitle:"Akzentfarbe",
+      settingsTitle:"Einstellungen",
+      githubTitle:"GitHub", githubStar:"Stern auf GitHub", githubRate:"Bewerten", githubDesc:"\"Stern\" = einfacher Like. \"Bewerten\" = Bewertung 1–5 Sterne (öffnet GitHub Issue).", back:"Zurück", languageTitle:"Sprache", accentTitle:"Akzentfarbe",
       accentSystem:"System", accentBlue:"Blau", accentViolet:"Violett",
       accentGreen:"Grün", accentOrange:"Orange", accentPink:"Rosa",
       autofillTitle:"Autofill",
       autofillDesc:"Passwörter und E-Mail in anderen Apps ausfüllen.",
-      passwordModeTitle:"Was vorschlagen", passwordModeAuto:"Automatisch",
-      passwordModeGenerate:"Neues Passwort", passwordModeAccount:"Konto-Passwort",
-      passwordModeDesc:"Auto: neues Passwort bei der Registrierung, gespeichertes beim Anmelden.",
       autofillOpen:"Autofill aktivieren", autofillOn:"Aktiviert", autofillOff:"Deaktiviert",
       autofillOther:"Anderer Dienst", autofillService:"Aktiver Dienst: {name}", autofillNoService:"Kein Dienst ausgewählt",
       autoSuggestHint:"Wähle in den Android-Einstellungen Paroli, nicht Google. Danach erscheinen Vorschläge in Passwortfeldern anderer Apps.",
@@ -622,6 +858,11 @@
       toastGeneratedCleared:"Verlauf gelöscht",
       toastGeneratedRemoved:"Passwort gelöscht",
       confirmGeneratedDelete:"Dieses Passwort löschen?",
+      rateTitle:"Paroli bewerten",
+      rateStarsLabel:"Bewertung",
+      rateCommentPh:"Kommentar (optional)",
+      rateLater:"Später",
+      rateNeedStars:"Wähle zuerst eine Bewertung",
       emailTitle:"Ihre E-Mail",
       emailDesc:"Wird bei der Autovervollständigung in E-Mail-Feldern angeboten.",
       emailPh:"z. B. ivan@mail.com",
@@ -632,6 +873,8 @@
       unlock:"Entsperren", unlockFail:"Entsperren fehlgeschlagen", toastUnlocked:"App entsperrt"
     },
     pt: {
+      cancelBtn:"Cancelar", okBtn:"OK",
+      unlockNeeded:"Desbloqueie o cofre primeiro",
       title:"Senhas", subtitle:"Gerador conforme as regras dos sites e cofre pessoal",
       genTitle:"Gerador", passwordRules:"Regras da senha", passwordLabel:"Senha", copy:"Copiar", regen:"Gerar",
       length:"Comprimento", optLower:"Minúsculas a-z", optUpper:"Maiúsculas A-Z", optDigits:"Dígitos 0-9",
@@ -659,14 +902,12 @@
       confirmUpdate:"Já existe um registro para «{site}». Atualizar a senha?",
       confirmDelete:"Excluir o registro de «{site}»?",
       dupExists:"Já existe um registro para este site e conta. ", dupLink:"Mostrar senha salva",
-      settingsTitle:"Configurações", languageTitle:"Idioma", accentTitle:"Cor de destaque",
+      settingsTitle:"Configurações",
+      githubTitle:"GitHub", githubStar:"Estrela no GitHub", githubRate:"Avaliar", githubDesc:"\"Estrela\" = like simples. \"Avaliar\" = avaliação 1–5 estrelas (abre GitHub Issue).", back:"Voltar", languageTitle:"Idioma", accentTitle:"Cor de destaque",
       accentSystem:"Sistema", accentBlue:"Azul", accentViolet:"Violeta",
       accentGreen:"Verde", accentOrange:"Laranja", accentPink:"Rosa",
       autofillTitle:"Preenchimento automático",
       autofillDesc:"Preenche senhas e e-mail em outros apps.",
-      passwordModeTitle:"O que sugerir", passwordModeAuto:"Automático",
-      passwordModeGenerate:"Nova senha", passwordModeAccount:"Senha da conta",
-      passwordModeDesc:"Auto: nova senha no cadastro e senha salva no login.",
       autofillOpen:"Ativar preenchimento automático", autofillOn:"Ativado", autofillOff:"Desativado",
       autofillOther:"Outro serviço", autofillService:"Serviço ativo: {name}", autofillNoService:"Nenhum serviço selecionado",
       autoSuggestHint:"Nas configurações do Android, escolha Paroli, não Google. Assim as sugestões aparecerão nos campos de senha de outros apps.",
@@ -680,6 +921,11 @@
       toastGeneratedCleared:"Histórico limpo",
       toastGeneratedRemoved:"Senha removida",
       confirmGeneratedDelete:"Excluir esta senha?",
+      rateTitle:"Avalie o Paroli",
+      rateStarsLabel:"Avaliação",
+      rateCommentPh:"Comentário (opcional)",
+      rateLater:"Depois",
+      rateNeedStars:"Escolha uma avaliação primeiro",
       emailTitle:"Seu e-mail",
       emailDesc:"Será oferecida em campos de e-mail ao preencher automaticamente.",
       emailPh:"ex.: ivan@mail.com",
@@ -690,6 +936,8 @@
       unlock:"Desbloquear", unlockFail:"Não foi possível desbloquear", toastUnlocked:"App desbloqueada"
     },
     it: {
+      cancelBtn:"Annulla", okBtn:"OK",
+      unlockNeeded:"Sblocca prima la cassaforte",
       title:"Password", subtitle:"Generatore secondo i requisiti dei siti e cassaforte personale",
       genTitle:"Generatore", passwordRules:"Regole password", passwordLabel:"Password", copy:"Copia", regen:"Genera",
       length:"Lunghezza", optLower:"Minuscole a-z", optUpper:"Maiuscole A-Z", optDigits:"Cifre 0-9",
@@ -717,14 +965,12 @@
       confirmUpdate:"Esiste già una voce per «{site}». Aggiornare la password?",
       confirmDelete:"Eliminare la voce per «{site}»?",
       dupExists:"Esiste già una voce per questo sito e account. ", dupLink:"Mostra password salvata",
-      settingsTitle:"Impostazioni", languageTitle:"Lingua", accentTitle:"Colore d'accento",
+      settingsTitle:"Impostazioni",
+      githubTitle:"GitHub", githubStar:"Stella su GitHub", githubRate:"Valuta", githubDesc:"\"Stella\" = like semplice. \"Valuta\" = recensione 1–5 stelle (apre GitHub Issue).", back:"Indietro", languageTitle:"Lingua", accentTitle:"Colore d'accento",
       accentSystem:"Sistema", accentBlue:"Blu", accentViolet:"Viola",
       accentGreen:"Verde", accentOrange:"Arancione", accentPink:"Rosa",
       autofillTitle:"Compilazione automatica",
       autofillDesc:"Compila password ed e-mail in altre app.",
-      passwordModeTitle:"Cosa suggerire", passwordModeAuto:"Automatico",
-      passwordModeGenerate:"Nuova password", passwordModeAccount:"Password dell’account",
-      passwordModeDesc:"Auto: nuova password alla registrazione, salvata all’accesso.",
       autofillOpen:"Attiva compilazione automatica", autofillOn:"Attivato", autofillOff:"Disattivato",
       autofillOther:"Altro servizio", autofillService:"Servizio attivo: {name}", autofillNoService:"Nessun servizio selezionato",
       autoSuggestHint:"Nelle impostazioni Android scegli Paroli, non Google. Così i suggerimenti compariranno nei campi password delle altre app.",
@@ -738,6 +984,11 @@
       toastGeneratedCleared:"Cronologia cancellata",
       toastGeneratedRemoved:"Password rimossa",
       confirmGeneratedDelete:"Eliminare questa password?",
+      rateTitle:"Valuta Paroli",
+      rateStarsLabel:"Valutazione",
+      rateCommentPh:"Commento (opzionale)",
+      rateLater:"Dopo",
+      rateNeedStars:"Scegli prima una valutazione",
       emailTitle:"La tua e-mail",
       emailDesc:"Verrà proposta nei campi e-mail durante la compilazione automatica.",
       emailPh:"es. ivan@mail.com",
@@ -748,6 +999,8 @@
       unlock:"Sblocca", unlockFail:"Impossibile sbloccare", toastUnlocked:"App sbloccata"
     },
     uk: {
+      cancelBtn:"Скасувати", okBtn:"OK",
+      unlockNeeded:"Спочатку розблокуйте сховище",
       title:"Паролі", subtitle:"Генератор за вимогами сайтів і особисте сховище",
       genTitle:"Генератор", passwordRules:"Правила пароля", passwordLabel:"Пароль", copy:"Копіювати", regen:"Згенерувати",
       length:"Довжина", optLower:"Малі a-z", optUpper:"Великі A-Z", optDigits:"Цифри 0-9",
@@ -775,14 +1028,12 @@
       confirmUpdate:"Запис для «{site}» вже є. Оновити пароль?",
       confirmDelete:"Видалити запис для «{site}»?",
       dupExists:"Уже є запис для цього сайту й акаунта. ", dupLink:"Показати збережений пароль",
-      settingsTitle:"Налаштування", languageTitle:"Мова", accentTitle:"Акцентний колір",
+      settingsTitle:"Налаштування",
+      githubTitle:"GitHub", githubStar:"Поставити зірку", githubRate:"Оцінити", githubDesc:"\"Зірка\" = лайк. \"Оцінити\" = відгук 1–5 зірок (відкривається GitHub Issue).", back:"Назад", languageTitle:"Мова", accentTitle:"Акцентний колір",
       accentSystem:"Системний", accentBlue:"Блакитний", accentViolet:"Фіолетовий",
       accentGreen:"Зелений", accentOrange:"Оранжевий", accentPink:"Рожевий",
       autofillTitle:"Автозаповнення",
       autofillDesc:"Підставляйте паролі та пошту в інших застосунках.",
-      passwordModeTitle:"Що пропонувати", passwordModeAuto:"Автоматично",
-      passwordModeGenerate:"Новий пароль", passwordModeAccount:"Пароль акаунта",
-      passwordModeDesc:"Авто: новий пароль для реєстрації, збережений — для входу.",
       autofillOpen:"Увімкнути автозаповнення", autofillOn:"Увімкнено", autofillOff:"Вимкнено",
       autofillOther:"Інший сервіс", autofillService:"Активний сервіс: {name}", autofillNoService:"Сервіс не вибрано",
       autoSuggestHint:"У налаштуваннях Android виберіть «Паролі», не Google. Після цього підказки з'являться у полях пароля інших застосунків.",
@@ -796,6 +1047,11 @@
       toastGeneratedCleared:"Історію очищено",
       toastGeneratedRemoved:"Пароль видалено",
       confirmGeneratedDelete:"Видалити цей пароль?",
+      rateTitle:"Оцініть Paroli",
+      rateStarsLabel:"Оцінка",
+      rateCommentPh:"Коментар (необов'язково)",
+      rateLater:"Пізніше",
+      rateNeedStars:"Спочатку оберіть оцінку",
       emailTitle:"Ваша електронна пошта",
       emailDesc:"Буде пропонуватися у полях e-mail під час автозаповнення.",
       emailPh:"наприклад, ivan@mail.com",
@@ -806,6 +1062,8 @@
       unlock:"Розблокувати", unlockFail:"Не вдалося розблокувати", toastUnlocked:"Застосунок розблоковано"
     },
     pl: {
+      cancelBtn:"Anuluj", okBtn:"OK",
+      unlockNeeded:"Najpierw odblokuj sejf",
       title:"Hasła", subtitle:"Generator według wymagań stron i osobisty sejf",
       genTitle:"Generator", passwordRules:"Zasady hasła", passwordLabel:"Hasło", copy:"Kopiuj", regen:"Generuj",
       length:"Długość", optLower:"Małe litery a-z", optUpper:"Wielkie litery A-Z", optDigits:"Cyfry 0-9",
@@ -833,14 +1091,12 @@
       confirmUpdate:"Wpis dla „{site}” już istnieje. Zaktualizować hasło?",
       confirmDelete:"Usunąć wpis dla „{site}”?",
       dupExists:"Wpis dla tej strony i konta już istnieje. ", dupLink:"Pokaż zapisane hasło",
-      settingsTitle:"Ustawienia", languageTitle:"Język", accentTitle:"Kolor akcentu",
+      settingsTitle:"Ustawienia",
+      githubTitle:"GitHub", githubStar:"Gwiazdka na GitHubie", githubRate:"Oceń", githubDesc:"\"Gwiazdka\" = like. \"Oceń\" = opinia 1–5 gwiazdek (otwiera GitHub Issue).", back:"Wstecz", languageTitle:"Język", accentTitle:"Kolor akcentu",
       accentSystem:"Systemowy", accentBlue:"Niebieski", accentViolet:"Fioletowy",
       accentGreen:"Zielony", accentOrange:"Pomarańczowy", accentPink:"Różowy",
       autofillTitle:"Autouzupełnianie",
       autofillDesc:"Wypełniaj hasła i e-mail w innych aplikacjach.",
-      passwordModeTitle:"Co proponować", passwordModeAuto:"Automatycznie",
-      passwordModeGenerate:"Nowe hasło", passwordModeAccount:"Hasło konta",
-      passwordModeDesc:"Auto: nowe hasło przy rejestracji, zapisane przy logowaniu.",
       autofillOpen:"Włącz autouzupełnianie", autofillOn:"Włączone", autofillOff:"Wyłączone",
       autofillOther:"Inna usługa", autofillService:"Aktywna usługa: {name}", autofillNoService:"Nie wybrano usługi",
       autoSuggestHint:"W ustawieniach Androida wybierz Paroli, nie Google. Wtedy podpowiedzi pojawią się w polach hasła innych aplikacji.",
@@ -854,6 +1110,11 @@
       toastGeneratedCleared:"Historia wyczyszczona",
       toastGeneratedRemoved:"Hasło usunięte",
       confirmGeneratedDelete:"Usunąć to hasło?",
+      rateTitle:"Oceń Paroli",
+      rateStarsLabel:"Ocena",
+      rateCommentPh:"Komentarz (opcjonalnie)",
+      rateLater:"Później",
+      rateNeedStars:"Najpierw wybierz ocenę",
       emailTitle:"Twój e-mail",
       emailDesc:"Będzie proponowane w polach e-mail podczas autouzupełniania.",
       emailPh:"np. ivan@mail.com",
@@ -864,6 +1125,8 @@
       unlock:"Odblokuj", unlockFail:"Nie udało się odblokować", toastUnlocked:"Aplikacja odblokowana"
     },
     tr: {
+      cancelBtn:"İptal", okBtn:"Tamam",
+      unlockNeeded:"Önce kasanın kilidini açın",
       title:"Şifreler", subtitle:"Site kurallarına göre üretici ve kişisel kasa",
       genTitle:"Üretici", passwordRules:"Şifre kuralları", passwordLabel:"Şifre", copy:"Kopyala", regen:"Üret",
       length:"Uzunluk", optLower:"Küçük harf a-z", optUpper:"Büyük harf A-Z", optDigits:"Rakamlar 0-9",
@@ -891,14 +1154,12 @@
       confirmUpdate:"«{site}» için bir kayıt zaten var. Şifre güncellensin mi?",
       confirmDelete:"«{site}» kaydı silinsin mi?",
       dupExists:"Bu site ve hesap için zaten bir kayıt var. ", dupLink:"Kayıtlı şifreyi göster",
-      settingsTitle:"Ayarlar", languageTitle:"Dil", accentTitle:"Vurgu rengi",
+      settingsTitle:"Ayarlar",
+      githubTitle:"GitHub", githubStar:"GitHub'da yıldızla", githubRate:"Değerlendir", githubDesc:"\"Yıldız\" = beğeni. \"Değerlendir\" = değerlendirme 1–5 yıldız (GitHub Issue açılır).", back:"Geri", languageTitle:"Dil", accentTitle:"Vurgu rengi",
       accentSystem:"Sistem", accentBlue:"Mavi", accentViolet:"Mor",
       accentGreen:"Yeşil", accentOrange:"Turuncu", accentPink:"Pembe",
       autofillTitle:"Otomatik doldurma",
       autofillDesc:"Diğer uygulamalarda şifre ve e-postayı doldurun.",
-      passwordModeTitle:"Ne önerilsin", passwordModeAuto:"Otomatik",
-      passwordModeGenerate:"Yeni şifre", passwordModeAccount:"Hesap şifresi",
-      passwordModeDesc:"Otomatik: kayıtta yeni, girişte kayıtlı şifre.",
       autofillOpen:"Otomatik doldurmayı aç", autofillOn:"Etkin", autofillOff:"Devre dışı",
       autofillOther:"Başka hizmet", autofillService:"Etkin hizmet: {name}", autofillNoService:"Hizmet seçilmedi",
       autoSuggestHint:"Android ayarlarında Google yerine Paroli'yi seçin. Böylece öneriler diğer uygulamaların şifre alanlarında görünür.",
@@ -912,6 +1173,11 @@
       toastGeneratedCleared:"Geçmiş temizlendi",
       toastGeneratedRemoved:"Şifre silindi",
       confirmGeneratedDelete:"Bu şifre silinsin mi?",
+      rateTitle:"Paroli'yi Değerlendir",
+      rateStarsLabel:"Değerlendirme",
+      rateCommentPh:"Yorum (isteğe bağlı)",
+      rateLater:"Sonra",
+      rateNeedStars:"Önce bir değerlendirme seçin",
       emailTitle:"E-posta adresiniz",
       emailDesc:"Otomatik doldurmada e-posta alanlarında önerilir.",
       emailPh:"örn. ivan@mail.com",
@@ -922,6 +1188,8 @@
       unlock:"Kilidi aç", unlockFail:"Kilit açılamadı", toastUnlocked:"Uygulama açıldı"
     },
     ar: {
+      cancelBtn:"إلغاء", okBtn:"موافق",
+      unlockNeeded:"افتح الخزنة أولاً",
       title:"كلمات المرور", subtitle:"مولّد وفق شروط المواقع وخزنة شخصية",
       genTitle:"المولّد", passwordRules:"قواعد كلمة المرور", passwordLabel:"كلمة المرور", copy:"نسخ", regen:"توليد",
       length:"الطول", optLower:"أحرف صغيرة a-z", optUpper:"أحرف كبيرة A-Z", optDigits:"أرقام 0-9",
@@ -949,14 +1217,12 @@
       confirmUpdate:"يوجد سجل لـ «{site}» بالفعل. تحديث كلمة المرور؟",
       confirmDelete:"حذف سجل «{site}»؟",
       dupExists:"يوجد سجل لهذا الموقع والحساب بالفعل. ", dupLink:"إظهار كلمة المرور المحفوظة",
-      settingsTitle:"الإعدادات", languageTitle:"اللغة", accentTitle:"لون التمييز",
+      settingsTitle:"الإعدادات",
+      githubTitle:"GitHub", githubStar:"نجمة على GitHub", githubRate:"قيّم", githubDesc:"\"نجمة\" = إعجاب. \"قيّم\" = تقييم 1–5 نجوم (يفتح GitHub Issue).", back:"رجوع", languageTitle:"اللغة", accentTitle:"لون التمييز",
       accentSystem:"النظام", accentBlue:"أزرق", accentViolet:"بنفسجي",
       accentGreen:"أخضر", accentOrange:"برتقالي", accentPink:"وردي",
       autofillTitle:"الإملاء التلقائي",
       autofillDesc:"املأ كلمات المرور والبريد في التطبيقات الأخرى.",
-      passwordModeTitle:"ما الذي يُقترح", passwordModeAuto:"تلقائيًا",
-      passwordModeGenerate:"كلمة مرور جديدة", passwordModeAccount:"كلمة مرور الحساب",
-      passwordModeDesc:"تلقائيًا: كلمة جديدة عند التسجيل، ومحفوظة عند تسجيل الدخول.",
       autofillOpen:"تفعيل الإملاء التلقائي", autofillOn:"مُفعّل", autofillOff:"مُعطّل",
       autofillOther:"خدمة أخرى", autofillService:"الخدمة النشطة: {name}", autofillNoService:"لم يتم اختيار خدمة",
       autoSuggestHint:"في إعدادات Android اختر Paroli وليس Google. بعدها ستظهر الاقتراحات في حقول كلمات المرور بالتطبيقات الأخرى.",
@@ -970,6 +1236,11 @@
       toastGeneratedCleared:"تم مسح السجل",
       toastGeneratedRemoved:"تم حذف كلمة المرور",
       confirmGeneratedDelete:"حذف كلمة المرور هذه؟",
+      rateTitle:"قيّم Paroli",
+      rateStarsLabel:"التقييم",
+      rateCommentPh:"تعليق (اختياري)",
+      rateLater:"لاحقاً",
+      rateNeedStars:"اختر تقييماً أولاً",
       emailTitle:"بريدك الإلكتروني",
       emailDesc:"سيُقترح في حقول البريد الإلكتروني عند الإملاء التلقائي.",
       emailPh:"مثل ivan@mail.com",
@@ -980,6 +1251,8 @@
       unlock:"فتح القفل", unlockFail:"تعذر فتح القفل", toastUnlocked:"تم فتح التطبيق"
     },
     zh: {
+      cancelBtn:"取消", okBtn:"确定",
+      unlockNeeded:"请先解锁保险库",
       title:"密码", subtitle:"按网站要求生成密码，并安全保存",
       genTitle:"生成器", passwordRules:"密码规则", passwordLabel:"密码", copy:"复制", regen:"生成",
       length:"长度", optLower:"小写字母 a-z", optUpper:"大写字母 A-Z", optDigits:"数字 0-9",
@@ -1007,14 +1280,12 @@
       confirmUpdate:"«{site}» 已有记录。要更新密码吗？",
       confirmDelete:"删除 «{site}» 的记录吗？",
       dupExists:"该网站和账户已有记录。", dupLink:"显示已保存的密码",
-      settingsTitle:"设置", languageTitle:"语言", accentTitle:"强调色",
+      settingsTitle:"设置",
+      githubTitle:"GitHub", githubStar:"在 GitHub 上加星", githubRate:"评价", githubDesc:"\"加星\" = 点赞。\"评价\" = 1–5 星评价 (打开 GitHub Issue)。", back:"返回", languageTitle:"语言", accentTitle:"强调色",
       accentSystem:"系统", accentBlue:"蓝色", accentViolet:"紫色",
       accentGreen:"绿色", accentOrange:"橙色", accentPink:"粉色",
       autofillTitle:"自动填充",
       autofillDesc:"在其他应用中填充密码和邮箱。",
-      passwordModeTitle:"建议哪种密码", passwordModeAuto:"自动",
-      passwordModeGenerate:"新密码", passwordModeAccount:"账户密码",
-      passwordModeDesc:"自动：注册时用新密码，登录时用已保存密码。",
       autofillOpen:"启用自动填充", autofillOn:"已启用", autofillOff:"已关闭",
       autofillOther:"其他服务", autofillService:"当前服务：{name}", autofillNoService:"未选择服务",
       autoSuggestHint:"在 Android 设置中选择 Paroli，而不是 Google。之后其他应用的密码框就会出现建议。",
@@ -1028,6 +1299,11 @@
       toastGeneratedCleared:"历史已清除",
       toastGeneratedRemoved:"密码已删除",
       confirmGeneratedDelete:"删除这个密码？",
+      rateTitle:"Paroli を評価",
+      rateStarsLabel:"評価",
+      rateCommentPh:"コメント (任意)",
+      rateLater:"後で",
+      rateNeedStars:"まず評価を選んでください",
       emailTitle:"你的电子邮箱",
       emailDesc:"自动填充时会在邮箱字段中提供。",
       emailPh:"例如 ivan@mail.com",
@@ -1038,6 +1314,8 @@
       unlock:"解锁", unlockFail:"无法解锁", toastUnlocked:"应用已解锁"
     },
     ja: {
+      cancelBtn:"キャンセル", okBtn:"OK",
+      unlockNeeded:"先に保管庫のロックを解除してください",
       title:"パスワード", subtitle:"サイトの条件に合わせた生成と個人用保管庫",
       genTitle:"生成", passwordRules:"パスワードのルール", passwordLabel:"パスワード", copy:"コピー", regen:"生成",
       length:"長さ", optLower:"小文字 a-z", optUpper:"大文字 A-Z", optDigits:"数字 0-9",
@@ -1065,14 +1343,12 @@
       confirmUpdate:"「{site}」の記録が既にあります。パスワードを更新しますか？",
       confirmDelete:"「{site}」の記録を削除しますか？",
       dupExists:"このサイトとアカウントの記録は既にあります。", dupLink:"保存したパスワードを表示",
-      settingsTitle:"設定", languageTitle:"言語", accentTitle:"アクセントカラー",
+      settingsTitle:"設定",
+      githubTitle:"GitHub", githubStar:"GitHub でスター", githubRate:"評価", githubDesc:"\"スター\" = いいね。\"評価\" = 1–5 段階評価 (GitHub Issue が開きます)。", back:"戻る", languageTitle:"言語", accentTitle:"アクセントカラー",
       accentSystem:"システム", accentBlue:"青", accentViolet:"紫",
       accentGreen:"緑", accentOrange:"オレンジ", accentPink:"ピンク",
       autofillTitle:"自動入力",
       autofillDesc:"他のアプリでパスワードとメールを入力します。",
-      passwordModeTitle:"提案するパスワード", passwordModeAuto:"自動",
-      passwordModeGenerate:"新しいパスワード", passwordModeAccount:"アカウントのパスワード",
-      passwordModeDesc:"自動：登録時は新しいパスワード、ログイン時は保存済みを使用。",
       autofillOpen:"自動入力を有効にする", autofillOn:"有効", autofillOff:"無効",
       autofillOther:"他のサービス", autofillService:"使用中のサービス：{name}", autofillNoService:"サービスが選択されていません",
       autoSuggestHint:"Android の設定で Google ではなく Paroli を選んでください。すると他のアプリのパスワード欄に候補が表示されます。",
@@ -1096,6 +1372,8 @@
       unlock:"ロック解除", unlockFail:"解除できませんでした", toastUnlocked:"アプリのロックを解除しました"
     },
     ko: {
+      cancelBtn:"취소", okBtn:"확인",
+      unlockNeeded:"먼저 보관함 잠금을 해제하세요",
       title:"비밀번호", subtitle:"사이트 규칙에 맞춘 생성기와 개인 금고",
       genTitle:"생성기", passwordRules:"비밀번호 규칙", passwordLabel:"비밀번호", copy:"복사", regen:"생성",
       length:"길이", optLower:"소문자 a-z", optUpper:"대문자 A-Z", optDigits:"숫자 0-9",
@@ -1123,14 +1401,12 @@
       confirmUpdate:"«{site}»에 대한 기록이 이미 있습니다. 비밀번호를 업데이트할까요?",
       confirmDelete:"«{site}» 기록을 삭제할까요?",
       dupExists:"이 사이트와 계정의 기록이 이미 있습니다.", dupLink:"저장된 비밀번호 표시",
-      settingsTitle:"설정", languageTitle:"언어", accentTitle:"강조 색상",
+      settingsTitle:"설정",
+      githubTitle:"GitHub", githubStar:"GitHub에서 별 주기", githubRate:"평가", githubDesc:"\"별 주기\" = 좋아요. \"평가\" = 1–5 별 평가 (GitHub Issue 열림).", back:"뒤로", languageTitle:"언어", accentTitle:"강조 색상",
       accentSystem:"시스템", accentBlue:"파랑", accentViolet:"보라",
       accentGreen:"초록", accentOrange:"주황", accentPink:"분홍",
       autofillTitle:"자동 완성",
       autofillDesc:"다른 앱에서 비밀번호와 이메일을 채웁니다.",
-      passwordModeTitle:"추천할 비밀번호", passwordModeAuto:"자동",
-      passwordModeGenerate:"새 비밀번호", passwordModeAccount:"계정 비밀번호",
-      passwordModeDesc:"자동: 가입 시 새 비밀번호, 로그인 시 저장된 비밀번호.",
       autofillOpen:"자동 완성 켜기", autofillOn:"사용 중", autofillOff:"사용 안 함",
       autofillOther:"다른 서비스", autofillService:"활성 서비스: {name}", autofillNoService:"선택된 서비스 없음",
       autoSuggestHint:"Android 설정에서 Google 대신 Paroli를 선택하세요. 그러면 다른 앱의 비밀번호 입력란에 추천이 표시됩니다.",
@@ -1144,6 +1420,11 @@
       toastGeneratedCleared:"기록을 지웠습니다",
       toastGeneratedRemoved:"비밀번호를 삭제했습니다",
       confirmGeneratedDelete:"이 비밀번호를 삭제할까요?",
+      rateTitle:"Paroli 평가하기",
+      rateStarsLabel:"평가",
+      rateCommentPh:"댓글 (선택)",
+      rateLater:"나중에",
+      rateNeedStars:"먼저 평가를 선택하세요",
       emailTitle:"내 이메일",
       emailDesc:"자동 완성 시 이메일 필드에 제안됩니다.",
       emailPh:"예: ivan@mail.com",
@@ -1294,8 +1575,12 @@
     checkDup();
     renderAccentButtons(currentAccent);
     updateAutofillStatus();
+    updateSmsStatus();
     updateLockStatus();
+    updateMasterStatus();
     syncEmailLabel();
+    updateRateText();
+    updateDiagText();
   }
 
   function buildLangSelect(){
@@ -1372,6 +1657,41 @@
   }
   window.updateAutofillStatus = updateAutofillStatus;
 
+  function smsEnabled(){
+    try {
+      if (window.Android && typeof window.Android.isSmsEnabled === "function") return !!window.Android.isSmsEnabled();
+    } catch(e){}
+    return false;
+  }
+
+  function otpAccessibilityEnabled(){
+    try {
+      if (window.Android && typeof window.Android.isOtpAccessibilityEnabled === "function") return !!window.Android.isOtpAccessibilityEnabled();
+    } catch(e){}
+    return false;
+  }
+
+  function updateSmsStatus(){
+    var btn = $("btnSms");
+    var status = $("smsStatus");
+    var accessBtn = $("btnOtpAccess");
+    var accessStatus = $("otpAccessStatus");
+    if (!btn || !status) return;
+
+    var on = smsEnabled();
+    btn.textContent = t(on ? "smsDisable" : "smsEnable");
+    status.textContent = t(on ? "smsOn" : "smsOff");
+    status.className = "status-pill " + (on ? "status-on" : "status-off");
+
+    var access = otpAccessibilityEnabled();
+    if (accessBtn) accessBtn.textContent = t(access ? "otpAccessOpen" : "otpAccessEnable");
+    if (accessStatus) {
+      accessStatus.textContent = t(access ? "otpAccessOn" : "otpAccessOff");
+      accessStatus.className = "status-pill " + (access ? "status-on" : "status-off");
+    }
+  }
+  window.updateSmsStatus = updateSmsStatus;
+
   function lockEnabled(){
     try {
       if (window.Android && typeof window.Android.isLockEnabled === "function") return !!window.Android.isLockEnabled();
@@ -1401,6 +1721,83 @@
     btn.disabled = !supported && !on;
     if (desc) desc.textContent = (!supported && !on) ? t("lockUnsupported") : t("lockDesc");
   }
+
+  function masterHasPassword(){
+    return !!(vaultCrypto && vaultEnvelope && vaultCrypto.hasPassword(vaultEnvelope));
+  }
+
+  function updateMasterStatus(){
+    var btn = $("btnMaster");
+    var remove = $("btnMasterRemove");
+    var desc = $("masterDesc");
+    if (!btn) return;
+    var has = masterHasPassword();
+    btn.textContent = t(has ? "masterChange" : "masterSet");
+    if (remove){
+      remove.hidden = !has;
+      remove.textContent = t("masterRemove");
+    }
+    if (desc) desc.textContent = t(has ? "masterDescSet" : "masterDescNone");
+  }
+
+  function setMasterPassword(){
+    if (!vaultCrypto || !vaultCanEncrypt){ toast(t("masterNoDevice")); return; }
+    askPassword("masterNew", "masterRepeat").then(function(pw){
+      if (!pw) return;
+      return vaultCrypto.sealPass(JSON.stringify(entries), pw).then(function(env){
+        return vaultCrypto.open(env, pw).then(function(res){
+          vaultEnvelope = env;
+          vaultDek = res.dek;
+          if (!writeEnvelope(env)) throw new Error("store-fail");
+          clearLegacyPlain();
+          updateMasterStatus();
+          toast(t("masterSetOk"));
+        });
+      }).catch(function(){ toast(t("masterFail")); });
+    });
+  }
+
+  function changeMasterPassword(){
+    if (!vaultCrypto || !vaultEnvelope){ toast(t("masterFail")); return; }
+    askPassword("masterOld").then(function(oldPw){
+      if (!oldPw) return;
+      return askPassword("masterNew", "masterRepeat").then(function(newPw){
+        if (!newPw) return;
+        return vaultCrypto.rewrapPassword(vaultEnvelope, newPw, oldPw).then(function(env){
+          vaultEnvelope = env;
+          if (!writeEnvelope(env)) throw new Error("store-fail");
+          updateMasterStatus();
+          toast(t("masterChangeOk"));
+        }).catch(function(){ toast(t("masterFail")); });
+      });
+    });
+  }
+
+  function removeMasterPassword(){
+    if (!vaultCrypto || !vaultEnvelope || !vaultCrypto.deviceAvailable()){
+      toast(t("masterNoDevice"));
+      return;
+    }
+    askPassword("masterOld").then(function(pw){
+      if (!pw) return;
+      return vaultCrypto.rewrapPassword(vaultEnvelope, pw, pw).then(function(envRaw){
+        var env = JSON.parse(envRaw);
+        if (!env.k) throw new Error("no-device-key");
+        delete env.p; delete env.piv; delete env.kdf; delete env.check;
+        var raw = JSON.stringify(env);
+        if (!writeEnvelope(raw)) throw new Error("store-fail");
+        vaultEnvelope = raw;
+        updateMasterStatus();
+        toast(t("masterRemoveOk"));
+      }).catch(function(){ toast(t("masterFail")); });
+    });
+  }
+
+  $("btnMaster").addEventListener("click", function(){
+    if (masterHasPassword()) changeMasterPassword();
+    else setMasterPassword();
+  });
+  $("btnMasterRemove").addEventListener("click", removeMasterPassword);
 
   window.lockApp = function(){
     if (lockEnabled()) showLock(true);
@@ -1446,6 +1843,22 @@
       }
     } catch(e){}
   });
+  $("btnSms").addEventListener("click", function(){
+    try {
+      if (window.Android && typeof window.Android.isSmsEnabled === "function"){
+        if (smsEnabled()) window.Android.disableSms();
+        else window.Android.enableSms();
+        setTimeout(updateSmsStatus, 300);
+      }
+    } catch(e){}
+  });
+  $("btnOtpAccess").addEventListener("click", function(){
+    try {
+      if (window.Android && typeof window.Android.openOtpAccessibilitySettings === "function"){
+        window.Android.openOtpAccessibilitySettings();
+      }
+    } catch(e){}
+  });
   $("btnChrome").addEventListener("click", function(){
     try {
       if (window.Android && typeof window.Android.openChromeSettings === "function"){
@@ -1453,11 +1866,267 @@
       }
     } catch(e){}
   });
-  $("btnSettings").addEventListener("click", function(){
-    var el = $("settings");
-    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  var rateValue = 0;
+  function updateRateText(){
+    var title = $("rateTitle");
+    if (!title) return;
+    title.textContent = t("rateTitle");
+    $("rateDesc").textContent = t("rateDesc");
+    $("rateStars").setAttribute("aria-label", t("rateStarsLabel"));
+    $("rateComment").setAttribute("placeholder", t("rateCommentPh"));
+    $("btnRateCancel").textContent = t("rateLater");
+    $("btnRateSend").textContent = t("rateSend");
+    $("rateHint").textContent = t("rateHint");
+  }
+  function paintRate(){
+    var buttons = $("rateStars").querySelectorAll("button[data-value]");
+    for (var i = 0; i < buttons.length; i++){
+      var v = parseInt(buttons[i].getAttribute("data-value"), 10);
+      buttons[i].classList.toggle("on", v <= rateValue);
+      buttons[i].setAttribute("aria-checked", v === rateValue ? "true" : "false");
+    }
+    $("btnRateSend").disabled = !rateValue;
+  }
+  function openRate(){
+    rateValue = 0;
+    $("rateComment").value = "";
+    updateRateText();
+    paintRate();
+    $("rateOverlay").hidden = false;
+  }
+  function closeRate(){ $("rateOverlay").hidden = true; }
+  $("btnRate").addEventListener("click", openRate);
+  $("btnRateCancel").addEventListener("click", closeRate);
+  $("rateOverlay").addEventListener("click", function(e){
+    if (e.target === this) closeRate();
   });
-  window.addEventListener("focus", updateAutofillStatus);
+  $("rateStars").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("button[data-value]") : null;
+    if (!b) return;
+    rateValue = parseInt(b.getAttribute("data-value"), 10) || 0;
+    paintRate();
+  });
+  $("btnRateSend").addEventListener("click", function(){
+    if (!rateValue){ toast(t("rateNeedStars")); return; }
+    var version = "";
+    try {
+      if (window.Android && typeof window.Android.appVersion === "function"){
+        version = String(window.Android.appVersion() || "");
+      }
+    } catch(e){}
+    try {
+      lsSet("vault.rating.v1", JSON.stringify({
+        rating: rateValue,
+        comment: $("rateComment").value.trim(),
+        version: version,
+        at: Date.now()
+      }));
+    } catch(e){}
+    var opened = false;
+    try {
+      if (window.Android && typeof window.Android.openOrionStore === "function"){
+        opened = !!window.Android.openOrionStore();
+      }
+    } catch(e){}
+    if (!opened) opened = openExternal("https://orionstore.pages.dev");
+    if (!opened) toast(t("toastLinkFailed"));
+    closeRate();
+  });
+
+  var diagRows = [];
+  var diagRunId = 0;
+  function diagValue(row){
+    return row.valueKey ? t(row.valueKey) : String(row.value == null ? "" : row.value);
+  }
+  function diagToneClass(tone){
+    if (tone === "ok") return "diag-ok";
+    if (tone === "bad") return "diag-bad";
+    if (tone === "warn") return "diag-warn";
+    return "";
+  }
+  function renderDiagRows(){
+    var list = $("diagList");
+    if (!list) return;
+    var html = "";
+    for (var i = 0; i < diagRows.length; i++){
+      var row = diagRows[i];
+      html += '<div class="diag-row"><b>' + escapeHtml(t(row.key)) + '</b><span class="' +
+        diagToneClass(row.tone) + '">' + escapeHtml(diagValue(row)) + "</span></div>";
+    }
+    list.innerHTML = html;
+  }
+  function updateDiagText(){
+    if (!$("diagTitle")) return;
+    $("diagTitle").textContent = t("diagTitle");
+    $("diagDesc").textContent = t("diagDesc");
+    $("btnDiagClose").textContent = t("diagClose");
+    $("btnDiagRun").textContent = t("diagRun");
+    $("btnDiagCopy").textContent = t("diagCopy");
+    $("diagHint").textContent = t("diagHint");
+    if (diagRows.length) renderDiagRows();
+  }
+  function diagReportText(){
+    var lines = [t("diagTitle")];
+    for (var i = 0; i < diagRows.length; i++){
+      lines.push(t(diagRows[i].key) + ": " + diagValue(diagRows[i]));
+    }
+    return lines.join("\n");
+  }
+  function diagCryptoTest(){
+    if (!vaultCrypto) return Promise.resolve(false);
+    var plain = "diag-" + Date.now();
+    var pass = "diag-" + Math.random().toString(36).slice(2);
+    var test;
+    try {
+      test = vaultCrypto.sealPass(plain, pass).then(function(env){
+        return vaultCrypto.open(env, pass);
+      }).then(function(res){
+        return !!res && res.text === plain;
+      });
+    } catch(e){
+      return Promise.resolve(false);
+    }
+    return new Promise(function(resolve){
+      var settled = false;
+      var timer = setTimeout(function(){
+        if (!settled){ settled = true; resolve(false); }
+      }, 6000);
+      test.then(function(ok){
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(!!ok);
+      }, function(){
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(false);
+      });
+    });
+  }
+  function runDiagnostics(){
+    var run = ++diagRunId;
+    diagRows = [];
+    function addLiteral(key, value, tone){
+      diagRows.push({ key: key, valueKey: null, value: value, tone: tone });
+    }
+    function addKey(key, valueKey, tone){
+      diagRows.push({ key: key, valueKey: valueKey, value: null, tone: tone });
+    }
+    var version = "";
+    try {
+      if (window.Android && typeof window.Android.appVersion === "function"){
+        version = String(window.Android.appVersion() || "");
+      }
+    } catch(e){}
+    addLiteral("diagVersion", version || "—", "info");
+    addLiteral("diagEntries", String(entries.length), "info");
+
+    var encrypted = false;
+    try {
+      encrypted = !!(vaultCrypto && vaultEnvelope && vaultCrypto.isEnvelope(vaultEnvelope));
+    } catch(e){}
+    addKey("diagVault", encrypted ? "diagOn" : "diagOff", encrypted ? "ok" : "warn");
+
+    var device = false;
+    try {
+      device = !!(vaultCrypto && vaultCrypto.deviceAvailable());
+    } catch(e){}
+    addKey("diagKeystore", device ? "diagKeystoreOn" : "diagKeystoreOff", device ? "ok" : "warn");
+
+    var master = masterHasPassword();
+    addKey("diagMaster", master ? "diagMasterOn" : "diagMasterOff", master ? "ok" : "warn");
+
+    var autofill = false;
+    try {
+      if (window.Android && typeof window.Android.isAutofillEnabled === "function"){
+        autofill = !!window.Android.isAutofillEnabled();
+      }
+    } catch(e){}
+    addKey("diagAutofill", autofill ? "diagOn" : "diagOff", autofill ? "ok" : "warn");
+
+    var sms = smsEnabled();
+    addKey("diagSms", sms ? "diagOn" : "diagOff", sms ? "ok" : "warn");
+
+    var access = otpAccessibilityEnabled();
+    addKey("diagAccess", access ? "diagOn" : "diagOff", access ? "ok" : "warn");
+
+    var supported = lockSupported();
+    var lock = lockEnabled();
+    addKey("diagLock", !supported ? "diagUnsupported" : (lock ? "diagLockOn" : "diagLockOff"),
+      lock ? "ok" : (supported ? "warn" : "info"));
+
+    addKey("diagCrypto", "diagChecking", "info");
+    renderDiagRows();
+
+    diagCryptoTest().then(function(ok){
+      if (run !== diagRunId) return;
+      for (var i = 0; i < diagRows.length; i++){
+        if (diagRows[i].key === "diagCrypto"){
+          diagRows[i].valueKey = ok ? "diagCryptoOk" : "diagCryptoFail";
+          diagRows[i].tone = ok ? "ok" : "bad";
+          break;
+        }
+      }
+      renderDiagRows();
+    });
+  }
+  function openDiag(){
+    updateDiagText();
+    $("diagOverlay").hidden = false;
+    runDiagnostics();
+  }
+  function closeDiag(){ $("diagOverlay").hidden = true; }
+  $("btnDiag").addEventListener("click", openDiag);
+  $("btnDiagClose").addEventListener("click", closeDiag);
+  $("diagOverlay").addEventListener("click", function(e){
+    if (e.target === this) closeDiag();
+  });
+  $("btnDiagRun").addEventListener("click", runDiagnostics);
+  $("btnDiagCopy").addEventListener("click", function(){
+    if (diagRows.length) copyText(diagReportText());
+  });
+
+  var STAR_URL = "https://github.com/yusibovismail803-glitch/paroli";
+
+  function openSettings(){
+    if ($("pageMain")) $("pageMain").hidden = true;
+    if ($("pageSettings")) $("pageSettings").hidden = false;
+    try { window.scrollTo(0, 0); } catch(e){}
+    updateAutofillStatus();
+    updateSmsStatus();
+    updateLockStatus();
+    updateMasterStatus();
+    updateDiagText();
+  }
+  function closeSettings(){
+    if ($("pageMain")) $("pageMain").hidden = false;
+    if ($("pageSettings")) $("pageSettings").hidden = true;
+    try { window.scrollTo(0, 0); } catch(e){}
+  }
+  function settingsOpen(){
+    return !!(document.getElementById("pageSettings") && !document.getElementById("pageSettings").hidden);
+  }
+
+  $("btnSettings").addEventListener("click", openSettings);
+  $("btnBack").addEventListener("click", closeSettings);
+  $("btnStar").addEventListener("click", function(){
+    if (!openExternal(STAR_URL)) toast(t("toastLinkFailed"));
+  });
+  window.addEventListener("popstate", function(){
+    if (settingsOpen()) closeSettings();
+  });
+  // Системная кнопка «назад» в Android: из настроек возвращает на главный экран.
+  document.addEventListener("backbutton", function(e){
+    if (settingsOpen()){
+      if (e && e.preventDefault) e.preventDefault();
+      closeSettings();
+    }
+  }, false);
+  window.addEventListener("focus", function(){
+    updateAutofillStatus();
+    updateSmsStatus();
+  });
 
   /* ======================= ГЕНЕРАТОР ======================= */
   function randInt(max){
@@ -1524,26 +2193,182 @@
   }
 
   /* ======================= ХРАНИЛИЩЕ ======================= */
-  function load(){
+  var ENVELOPE_KEY = "vault.envelope.v1";
+  var entries = [];
+  var vaultCrypto = null;
+  var vaultDek = null;
+  var vaultEnvelope = null;
+  var vaultCanEncrypt = false;
+  // true, если хранилище заперто паролем, а пароль так и не ввели:
+  // в этом состоянии нельзя ничего записывать, иначе сотрём данные.
+  var vaultLocked = false;
+
+  function parseEntries(raw){
     try {
-      var raw = lsGet(STORAGE_KEY);
       if (!raw) return [];
       var arr = JSON.parse(raw);
-      return Array.isArray(arr) ? arr : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.map(function(it){
+        if (it && typeof it === "object" && !Array.isArray(it)) it.id = safeId(it.id);
+        return it;
+      });
     } catch(e){ return []; }
   }
+  function loadLocalEntries(){
+    return parseEntries(lsGet(STORAGE_KEY));
+  }
+  function androidBridge(){
+    try { return (typeof window !== "undefined" && window.Android) ? window.Android : null; }
+    catch(e){ return null; }
+  }
+  function makeVaultCrypto(){
+    var bridge = androidBridge();
+    var provider = null, device = null;
+    vaultCanEncrypt = false;
+    if (bridge && typeof bridge.cryptoSeal === "function" && typeof window.bridgeCryptoProvider === "function"){
+      provider = window.bridgeCryptoProvider(bridge);
+      if (typeof bridge.keystoreSeal === "function" && typeof bridge.keystoreOpen === "function"){
+        device = {
+          available: function(){ try { return !!bridge.keystoreAvailable(); } catch(e){ return false; } },
+          seal: function(b64){ try { return bridge.keystoreSeal(b64); } catch(e){ return null; } },
+          open: function(blob){ try { return bridge.keystoreOpen(blob); } catch(e){ return null; } }
+        };
+        try {
+          if (!bridge.keystoreAvailable() && typeof bridge.keystoreCreate === "function") bridge.keystoreCreate();
+        } catch(e){}
+        vaultCanEncrypt = true;
+      }
+    } else if (window.crypto && window.crypto.subtle && typeof window.webCryptoProvider === "function"){
+      provider = window.webCryptoProvider(window.crypto.subtle);
+    }
+    if (!provider) return null;
+    return window.createVaultCrypto({ provider: provider, device: device });
+  }
+  function readEnvelope(){
+    var bridge = androidBridge();
+    if (bridge && typeof bridge.prefsGet === "function"){
+      try {
+        var value = bridge.prefsGet(ENVELOPE_KEY);
+        if (value) return value;
+      } catch(e){}
+    }
+    try { return localStorage.getItem(ENVELOPE_KEY); } catch(e){ return null; }
+  }
+  function writeEnvelope(env){
+    var ok = false;
+    try { localStorage.setItem(ENVELOPE_KEY, env); ok = true; } catch(e){}
+    var bridge = androidBridge();
+    if (bridge && typeof bridge.prefsSet === "function"){
+      try { bridge.prefsSet(ENVELOPE_KEY, env); ok = true; } catch(e){}
+    }
+    return ok;
+  }
+  function clearLegacyPlain(){
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e){}
+    var bridge = androidBridge();
+    if (bridge && typeof bridge.prefsSet === "function"){
+      try { bridge.prefsSet(STORAGE_KEY, ""); } catch(e){}
+    }
+  }
+  function sealList(plain){
+    return vaultCrypto.sealDevice(plain).then(function(env){
+      return vaultCrypto.open(env).then(function(res){
+        if (!res || res.via !== "device") throw new Error("no-device-key");
+        vaultEnvelope = env;
+        vaultDek = res.dek;
+        if (!writeEnvelope(env)) throw new Error("store-fail");
+        clearLegacyPlain();
+        return res.text;
+      });
+    });
+  }
+  function unlockWithPassword(raw){
+    return askPassword("passPh").then(function(pw){
+      if (!pw) return Promise.reject(new Error("need-password"));
+      return vaultCrypto.open(raw, pw).then(function(res){
+        vaultDek = res.dek;
+        entries = parseEntries(res.text);
+        return entries;
+      });
+    }).catch(function(err){
+      if (err && err.message === "need-password") throw err;
+      toast(t("unlockFail"));
+      return unlockWithPassword(raw);
+    });
+  }
+  function initVault(){
+    vaultCrypto = makeVaultCrypto();
+    if (!vaultCrypto || !vaultCanEncrypt){
+      entries = loadLocalEntries();
+      return Promise.resolve(entries);
+    }
+    var raw = readEnvelope();
+    if (raw && vaultCrypto.isEnvelope(raw)){
+      vaultEnvelope = raw;
+      return vaultCrypto.open(raw).then(function(res){
+        vaultDek = res.dek;
+        entries = parseEntries(res.text);
+        clearLegacyPlain();
+        return entries;
+      }).catch(function(){
+        if (vaultCrypto.hasPassword(raw)) return unlockWithPassword(raw).catch(function(){
+          // Пароль не введён: показываем список как есть, но запись запрещена.
+          vaultLocked = true;
+          entries = [];
+          return entries;
+        });
+        entries = [];
+        return entries;
+      });
+    }
+    entries = loadLocalEntries();
+    return sealList(JSON.stringify(entries)).then(function(text){
+      entries = parseEntries(text);
+      return entries;
+    }).catch(function(){
+      entries = loadLocalEntries();
+      return entries;
+    });
+  }
   function persist(list){
-    if (!lsSet(STORAGE_KEY, JSON.stringify(list))) toast(t("toastStoreFail"));
+    if (vaultLocked){
+      toast(t("unlockNeeded"));
+      return;
+    }
+    var plain = JSON.stringify(list);
+    if (!vaultCrypto || !vaultCanEncrypt){
+      if (!lsSet(STORAGE_KEY, plain)) toast(t("toastStoreFail"));
+      return;
+    }
+    var chain;
+    if (vaultEnvelope && vaultDek){
+      chain = vaultCrypto.reseal(vaultEnvelope, vaultDek, plain);
+    } else {
+      chain = vaultCrypto.sealDevice(plain).then(function(env){
+        return vaultCrypto.open(env).then(function(res){
+          vaultEnvelope = env;
+          vaultDek = res.dek;
+          return env;
+        });
+      });
+    }
+    chain.then(function(env){
+      vaultEnvelope = env;
+      if (!writeEnvelope(env)) toast(t("toastStoreFail"));
+      clearLegacyPlain();
+    }).catch(function(){ toast(t("toastStoreFail")); });
   }
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function safeId(value){
+    var s = value == null ? "" : String(value);
+    return /^[A-Za-z0-9_-]{1,64}$/.test(s) ? s : uid();
+  }
   function mask(pw){ return pw.replace(/./g, "•"); }
   function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, function(c){
       return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
     });
   }
-
-  var entries = load();
 
   function syncEmail(){
     var value = $("emailInput").value.trim();
@@ -1574,7 +2399,7 @@
     }
     box.innerHTML = list.map(function(e){
       return '' +
-        '<div class="entry" data-id="' + e.id + '">' +
+        '<div class="entry" data-id="' + escapeHtml(e.id) + '">' +
           '<div class="top"><div>' +
             '<div class="site">' + escapeHtml(e.site) + '</div>' +
             '<div class="login">' + escapeHtml(e.login || "—") + '</div>' +
@@ -1613,21 +2438,54 @@
     } else if (btn.classList.contains("act-copy")){
       copyText(entry.password);
     } else if (btn.classList.contains("act-del")){
-      if (confirm(t("confirmDelete", { site: entry.site }))){
+      askConfirm(t("confirmDelete", { site: entry.site }), "").then(function(ok){
+        if (!ok) return;
         entries = entries.filter(function(x){ return x.id !== entry.id; });
         persist(entries);
         renderList();
         toast(t("toastDeleted"));
-      }
+      });
     }
   });
+
+  /* ======================= ССЫЛКИ ВОВНЕ ======================= */
+  // В WebView переход по http(s) может остаться внутри окна и открыть пустую
+  // страницу вместо браузера. Сначала пробуем открыть ссылку силами Android,
+  // потом подстраховываемся обычным переходом.
+  function openExternal(url){
+    if (!url) return false;
+    try {
+      if (window.Android && typeof window.Android.openUrl === "function"){
+        if (window.Android.openUrl(url)) return true;
+      }
+    } catch(e){}
+    try {
+      window.open(url, "_blank");
+      return true;
+    } catch(e2){}
+    try {
+      window.location.href = url;
+      return true;
+    } catch(e3){}
+    return false;
+  }
 
   /* ======================= КОПИРОВАНИЕ ======================= */
   function copyText(text){
     if (!text){ toast(t("toastNothing")); return; }
     function done(){ toast(t("toastCopied")); }
+    try {
+      if (window.Android && typeof window.Android.copySecret === "function"){
+        window.Android.copySecret(text);
+        done();
+        return;
+      }
+    } catch(e){}
     if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+      navigator.clipboard.writeText(text).then(function(){
+        done();
+        setTimeout(function(){ try { navigator.clipboard.writeText(""); } catch(e){} }, 45000);
+      }).catch(function(){ fallbackCopy(text, done); });
     } else {
       fallbackCopy(text, done);
     }
@@ -1655,6 +2513,76 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 1800);
   }
+
+  /* ======================= СВОИ ОКНА ВОПРОСА ======================= */
+  // В WebView системные alert/confirm/prompt не показываются вообще,
+  // поэтому пароль и подтверждения спрашиваем собственной карточкой.
+  var askState = null;
+
+  function askClose(result){
+    var st = askState;
+    askState = null;
+    var overlay = $("askOverlay");
+    if (overlay) overlay.hidden = true;
+    if ($("askInput")) $("askInput").value = "";
+    if (st && st.resolve) st.resolve(result);
+  }
+
+  function askOpen(opts){
+    if (askState) askClose(null);
+    return new Promise(function(resolve){
+      var kind = opts.kind || "password";
+      askState = { resolve: resolve, kind: kind };
+      $("askMark").textContent = opts.mark || "?";
+      $("askTitle").textContent = opts.title || "";
+      var msg = $("askMsg");
+      msg.hidden = !opts.message;
+      msg.textContent = opts.message || "";
+      var inp = $("askInput");
+      inp.hidden = (kind === "alert" || kind === "confirm");
+      inp.type = kind === "password" ? "password" : "text";
+      inp.value = "";
+      inp.placeholder = opts.placeholder || "";
+      $("askCancel").hidden = kind === "alert";
+      $("askOk").textContent = t("okBtn");
+      $("askOverlay").hidden = false;
+      if (kind !== "alert") setTimeout(function(){ try { inp.focus(); } catch(e){} }, 60);
+    });
+  }
+
+  function askConfirm(title, message){
+    return askOpen({ kind: "confirm", title: title, message: message, mark: "?" }).then(function(v){
+      return v === true;
+    });
+  }
+
+  function askAlert(title, message){
+    return askOpen({ kind: "alert", title: title, message: message, mark: "!" }).then(function(){});
+  }
+
+  function askPassword(titleKey, repeatKey){
+    return askOpen({ kind: "password", title: t(titleKey), mark: "•••" }).then(function(pw){
+      if (pw === null || pw === "") return null;
+      if (!repeatKey) return pw;
+      return askOpen({ kind: "password", title: t(repeatKey), mark: "•••" }).then(function(again){
+        if (again === null) return null;
+        if (again !== pw){ toast(t("masterMismatch")); return null; }
+        return pw;
+      });
+    });
+  }
+
+  $("askOk").addEventListener("click", function(){
+    var st = askState;
+    if (!st) return;
+    if (st.kind === "password") { askClose($("askInput").value); return; }
+    askClose(true);
+  });
+  $("askCancel").addEventListener("click", function(){ askClose(null); });
+  $("askInput").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); $("askOk").click(); }
+    else if (e.key === "Escape"){ e.preventDefault(); askClose(null); }
+  });
 
   /* ======================= ГЕНЕРАТОР: СОБЫТИЯ ======================= */
   function regen(){
@@ -1738,19 +2666,27 @@
     }
 
     if (existing){
-      if (!confirm(t("confirmUpdate", { site: site }))) return;
-      existing.password = pass;
-      existing.updatedAt = Date.now();
-    } else {
-      entries.push({
-        id: uid(), site: site, login: login, password: pass,
-        createdAt: Date.now(), updatedAt: Date.now()
+      askConfirm(t("confirmUpdate", { site: site }), "").then(function(ok){
+        if (!ok) return;
+        existing.password = pass;
+        existing.updatedAt = Date.now();
+        persist(entries);
+        renderList();
+        toast(t("toastUpdated"));
+        $("savePass").value = "";
+        $("savePass").type = "password";
+        checkDup();
       });
+      return;
     }
+    entries.push({
+      id: uid(), site: site, login: login, password: pass,
+      createdAt: Date.now(), updatedAt: Date.now()
+    });
 
     persist(entries);
     renderList();
-    toast(existing ? t("toastUpdated") : t("toastSaved"));
+    toast(t("toastSaved"));
     $("savePass").value = "";
     $("savePass").type = "password";
     checkDup();
@@ -1768,14 +2704,13 @@
   $("search").addEventListener("input", renderList);
 
   /* ======================= ЭКСПОРТ / ИМПОРТ ======================= */
-  function doExport(){
-    if (!entries.length){ toast(t("toastEmptyVault")); return; }
-    var data = JSON.stringify(entries, null, 2);
+  function saveBackupData(data, name){
     try {
+      if (window.Android && typeof window.Android.saveBackupAs === "function"){
+        return !!window.Android.saveBackupAs(data, name);
+      }
       if (window.Android && typeof window.Android.saveBackup === "function"){
-        var ok = window.Android.saveBackup(data);
-        toast(ok ? t("toastFileSaved") : t("toastSaveFailed"));
-        return;
+        return !!window.Android.saveBackup(data);
       }
     } catch(e){}
     try {
@@ -1783,57 +2718,105 @@
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url;
-      a.download = "passwords-backup.json";
+      a.download = name;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-      toast(t("toastFileSaved"));
-    } catch(e){ toast(t("toastSaveFailed")); }
+      return true;
+    } catch(e){ return false; }
+  }
+
+  function doExport(){
+    if (!entries.length){ toast(t("toastEmptyVault")); return; }
+    askOpen({ kind: "password", title: t("exportPassword"), mark: "⇩" }).then(function(pw){
+      if (pw === null) return;
+      if (!pw){
+        return askConfirm(t("exportPlainConfirm"), "").then(function(ok){
+          if (!ok) return;
+          var plain = JSON.stringify(entries, null, 2);
+          toast(saveBackupData(plain, "passwords-backup-plain.json") ? t("toastFileSaved") : t("toastSaveFailed"));
+        });
+      }
+      if (!vaultCrypto){ toast(t("toastSaveFailed")); return; }
+      return vaultCrypto.sealPass(JSON.stringify(entries), pw).then(function(envRaw){
+        var env = JSON.parse(envRaw);
+        delete env.k;
+        var data = JSON.stringify(env, null, 2);
+        toast(saveBackupData(data, "passwords-backup-encrypted.json") ? t("toastFileSaved") : t("toastSaveFailed"));
+      }).catch(function(){ toast(t("toastSaveFailed")); });
+    });
   }
   $("btnExport").addEventListener("click", doExport);
   $("btnImport").addEventListener("click", function(){ $("fileImport").click(); });
+
+  function importEntries(arr){
+    var added = 0;
+    arr.forEach(function(it){
+      if (!it || !it.site || !it.password) return;
+      entries.push({
+        id: safeId(it.id),
+        site: String(it.site),
+        login: String(it.login || ""),
+        password: String(it.password),
+        createdAt: it.createdAt || Date.now(),
+        updatedAt: it.updatedAt || Date.now()
+      });
+      added++;
+    });
+    persist(entries);
+    renderList();
+    toast(t("toastImported", { n: added }));
+  }
+
   $("fileImport").addEventListener("change", function(){
     var file = this.files && this.files[0];
     if (!file) return;
+    var input = this;
     var reader = new FileReader();
     reader.onload = function(){
-      try {
-        var arr = JSON.parse(reader.result);
-        if (!Array.isArray(arr)) throw new Error("bad");
-        var added = 0;
-        arr.forEach(function(it){
-          if (!it || !it.site || !it.password) return;
-          entries.push({
-            id: it.id || uid(),
-            site: String(it.site),
-            login: String(it.login || ""),
-            password: String(it.password),
-            createdAt: it.createdAt || Date.now(),
-            updatedAt: it.updatedAt || Date.now()
-          });
-          added++;
+      var raw = String(reader.result || "");
+      if (vaultCrypto && vaultCrypto.isEnvelope(raw)){
+        askOpen({ kind: "password", title: t("importPassword"), mark: "⇧" }).then(function(pw){
+          if (!pw){ input.value = ""; return; }
+          return vaultCrypto.open(raw, pw).then(function(res){
+            importEntries(parseEntries(res.text));
+          }, function(){ toast(t("importBadPassword")); }).then(function(){ input.value = ""; });
         });
-        persist(entries);
-        renderList();
-        toast(t("toastImported", { n: added }));
-      } catch(e){ toast(t("toastBadFile")); }
-      $("fileImport").value = "";
+        return;
+      }
+      askConfirm(t("importPlainConfirm"), "").then(function(ok){
+        if (!ok){ input.value = ""; return; }
+        try {
+          var arr = JSON.parse(raw);
+          if (!Array.isArray(arr)) throw new Error("bad");
+          importEntries(arr);
+        } catch(e){ toast(t("toastBadFile")); }
+        input.value = "";
+      });
     };
     reader.readAsText(file);
   });
 
   /* ======================= ЗАПУСК ======================= */
-  currentLang = detectLang();
-  buildLangSelect();
-  buildAccentButtons();
-  currentAccent = lsGet(ACCENT_KEY) || "system";
-  applyAccent(currentAccent, false);
-  $("emailInput").value = lsGet(EMAIL_KEY) || "";
-  regen();
-  applyLang(currentLang);
-  window.lockApp();
-  updateAutofillStatus();
+  function boot(){
+    currentLang = detectLang();
+    buildLangSelect();
+    buildAccentButtons();
+    currentAccent = lsGet(ACCENT_KEY) || "system";
+    applyAccent(currentAccent, false);
+    $("emailInput").value = lsGet(EMAIL_KEY) || "";
+    regen();
+    applyLang(currentLang);
+    window.lockApp();
+    updateAutofillStatus();
+    updateSmsStatus();
+  }
+
+  initVault().then(boot).catch(function(){
+    entries = [];
+    boot();
+  });
 })();
 </script>
 </body>

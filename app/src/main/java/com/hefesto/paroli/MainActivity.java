@@ -440,6 +440,28 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean openOrionStore() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW,
+                                Uri.parse("orionstore://app/paroli")));
+                    } catch (Exception e) {
+                        try {
+                            startActivity(new Intent(Intent.ACTION_VIEW,
+                                    Uri.parse("https://orionstore.pages.dev")));
+                        } catch (Exception e2) {
+                            Toast.makeText(MainActivity.this, R.string.open_url_error,
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    }
+                }
+            });
+            return true;
+        }
+
+        @JavascriptInterface
         public String appVersion() {
             try {
                 return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
